@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 
 interface Fixture {
   units: { key: string; name: string; parent?: string }[];
-  users: { login: string; fullName: string; position: string; role: Role; unit?: string }[];
+  users: { login: string; fullName: string; position: string; role: Role; unit?: string; email?: string; workPhone?: string; mobilePhone?: string; mobileVisibility?: 'ALL' | 'UNIT' }[];
   directory: { key: string; fullName: string; position: string; organization: string }[];
   tasks: {
     title: string;

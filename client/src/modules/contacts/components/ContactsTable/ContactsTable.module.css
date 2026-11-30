@@ -1,0 +1,68 @@
+.table {
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.head,
+.row {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) 110px 170px minmax(180px, 1.5fr) 96px;
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0 var(--s-4);
+}
+.head {
+  padding-top: var(--s-3);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.head span:first-child {
+  padding-left: 56px;
+}
+.row {
+  min-height: 60px;
+  border-top: 1px solid var(--line-soft);
+}
+.person {
+  border: 0;
+  background: none;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-2) 0;
+  text-align: left;
+}
+.person:hover b {
+  text-decoration: underline;
+}
+.person:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.who b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.who small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.cell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-small);
+}
+.empty {
+  color: var(--ink-3);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}

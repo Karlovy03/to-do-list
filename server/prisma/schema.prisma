@@ -15,6 +15,12 @@ enum Role {
 }
 
 // ADR-0002: без проміжного «на прийнятті»
+// кому видно мобільний номер людини в «Контактах» (ADR-0025)
+enum MobileVisibility {
+  ALL // усім колегам
+  UNIT // лише своєму підрозділу (і адміністратору)
+}
+
 enum TaskStatus {
   NEW
   IN_PROGRESS
@@ -95,6 +101,15 @@ model User {
   // зміна пароля, ролі чи вимкнення збільшує версію — старі токени стають недійсними
   tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
+
+  // Контакти (ADR-0025): змінює сама людина або адміністратор; "" — не вказано
+  email            String           @default("")
+  workPhone        String           @default("") // службовий стаціонарний, «25-14»
+  mobilePhone      String           @default("") // «+380 67 412 35 08»
+  mobileVisibility MobileVisibility @default(ALL)
+  // час останнього фото — версія в адресі картинки; null — фото немає
+  avatarAt         DateTime?
+  avatar           Avatar?
 
   // Особисті налаштування сповіщень (типові значення бере сервіс із загальних налаштувань)
   quietFrom          Int     @default(20)
@@ -420,4 +435,12 @@ model ServerSample {
   appRssMb    Int
   // лічильник «процес вбито через нестачу пам'яті» з /proc/vmstat — накопичувальний від завантаження VPS
   oomKills    Int?
+}
+
+// Фото людини (ADR-0025): уже перекодоване сервером — 256×256 WebP без метаданих. Окрема таблиця, щоб списки людей не тягли байти
+model Avatar {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Bytes
+  updatedAt DateTime @updatedAt
 }

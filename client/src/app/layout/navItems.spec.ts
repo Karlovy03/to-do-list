@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCurrent, PRIMARY_NAV, SIDEBAR_NAV } from './navItems';
+import { grouped, isCurrent, PRIMARY_NAV, SIDEBAR_NAV, visible } from './navItems';
 
 const active = (items: typeof PRIMARY_NAV, path: string) => items.filter((i) => isCurrent(i, path)).map((i) => i.to);
 
@@ -26,5 +26,24 @@ describe('активний пункт навігації', () => {
     expect(active(PRIMARY_NAV, '/templatesx')).toEqual([]);
     expect(active(SIDEBAR_NAV, '/templates')).toEqual(['/templates']);
     expect(SIDEBAR_NAV.find((i) => i.to === '/templates')?.roles).toBeUndefined();
+  });
+});
+
+describe('групи бічної панелі (Figma 60)', () => {
+  const groups = (role: Parameters<typeof visible>[1]) => grouped(visible(SIDEBAR_NAV, role)).map((g) => [g.group, g.items.map((i) => i.to)]);
+  it('керівник: Робота · Люди · Документи · під лінією налаштування', () => {
+    expect(groups('MANAGER')).toEqual([
+      ['work', ['/', '/events', '/calendar', '/control', '/notifications']],
+      ['people', ['/strength', '/contacts']],
+      ['docs', ['/report', '/templates']],
+      ['system', ['/settings']],
+    ]);
+  });
+  it('виконавець бачить «Контакти» в «Людях», хоча «В строю» йому не показується', () => {
+    expect(groups('MEMBER')[1]).toEqual(['people', ['/contacts']]);
+  });
+  it('«Контакти» з карткою колеги підсвічують свій пункт, а на телефоні — «Ще»', () => {
+    expect(active(SIDEBAR_NAV, '/contacts/p/1')).toEqual(['/contacts']);
+    expect(active(PRIMARY_NAV, '/contacts')).toEqual(['/settings']);
   });
 });

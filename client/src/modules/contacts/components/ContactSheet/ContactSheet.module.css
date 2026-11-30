@@ -1,0 +1,52 @@
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  text-align: center;
+}
+.who b {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+.who small {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.lines {
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+  color: var(--ink-2);
+}
+.line + .line {
+  border-top: 1px solid var(--line);
+}
+.lineText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lineText small {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.lineText span {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+}

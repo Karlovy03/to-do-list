@@ -10,8 +10,9 @@ export interface Section {
   roles?: Role[];
 }
 
-/** «Ще → Розділи» (Figma 25, 42): «Шаблони» — усім; «В строю» й «Довідка» — керівникам; «Адміністрування» — адміністратору */
+/** «Ще → Розділи» (Figma 25, 42, 56): «Контакти» й «Шаблони» — усім; «В строю» й «Довідка» — керівникам; «Адміністрування» — адміністратору */
 const SECTIONS: Section[] = [
+  { to: '/contacts', label: 'app.nav.contacts', icon: 'contacts' },
   { to: '/templates', label: 'app.nav.templates', icon: 'doc' },
   { to: '/strength', label: 'app.nav.strength', icon: 'users', roles: MANAGERS },
   { to: '/report', label: 'app.nav.report', icon: 'printer', roles: MANAGERS },

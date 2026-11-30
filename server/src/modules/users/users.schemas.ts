@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { contactFields } from './contacts.schemas';
 
 // латиниця, цифри і . _ - @ + — щоб логіном могла бути службова пошта
 export const LOGIN_RE = /^[a-z0-9._@+-]{3,100}$/;
@@ -15,7 +16,7 @@ export const createUserSchema = z.object({ login, fullName, position: position.d
 
 // Окрема схема оновлення без default — інакше відсутнє поле затирається
 export const updateUserSchema = z
-  .object({ login, fullName, position, role, password, unitId, isActive: z.boolean() })
+  .object({ login, fullName, position, role, password, unitId, isActive: z.boolean(), ...contactFields })
   .partial();
 
 export const listUsersQuery = z.object({ all: z.enum(['0', '1']).optional() });
