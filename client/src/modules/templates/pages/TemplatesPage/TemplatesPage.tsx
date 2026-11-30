@@ -5,10 +5,9 @@ import { errorText } from '@/shared/api/errors';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
 import { placeOrRemembered, rememberPlace } from '@/shared/lib/deviceMemory';
 import { t } from '@/shared/lib/texts';
-import { Button, Chip, Chips, Empty, ErrorState, Loading, LoadMore, PageHeader } from '@/shared/ui';
+import { Button, Chip, Chips, Empty, ErrorState, Loading, LoadMore, PageHeader, SearchField } from '@/shared/ui';
 import { EXTS, type Template } from '../../api/templates.api';
 import { DropStrip } from '../../components/DropStrip/DropStrip';
-import { SearchField } from '../../components/SearchField/SearchField';
 import { TemplateRow } from '../../components/TemplateRow/TemplateRow';
 import { TemplateSheet } from '../../components/TemplateSheet/TemplateSheet';
 import { TemplatesGlance } from '../../components/TemplatesGlance/TemplatesGlance';
@@ -86,7 +85,7 @@ export function TemplatesPage() {
         }
       />
       <div className={wc === 'lg' ? `${css.bar} ${css.wide}` : css.bar}>
-        <SearchField value={text} onChange={setText} />
+        <SearchField value={text} onChange={setText} placeholder={t('templates.page.search')} />
         {!flip && (
           <Chips>
             <Chip on={!params.type} onClick={() => set({ type: '' })}>{t('templates.page.all')}</Chip>

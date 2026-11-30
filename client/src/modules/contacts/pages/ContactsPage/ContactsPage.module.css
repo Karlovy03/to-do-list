@@ -1,0 +1,33 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: calc(var(--s-4) + var(--safe-top)) var(--s-4) var(--s-6);
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+/* комп'ютер: пошук і фільтр в один рядок (Figma 60) */
+.wide {
+  flex-direction: row;
+  align-items: center;
+}
+.wide > :first-child {
+  flex: 1;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.more {
+  padding: var(--s-3) var(--s-4);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}

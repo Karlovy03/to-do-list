@@ -50,3 +50,8 @@ storage_full: "Місце для шаблонів закінчилось — з�
 template_change_not_allowed: "Змінити чи видалити шаблон може той, хто додав, його керівник або адміністратор."
 template_file_required: "Оберіть файл."
 template_bad_upload: "Файл не вдалося передати. Спробуйте ще раз."
+avatar_bad_format: "Фото має бути JPG, PNG або WebP."
+avatar_bad_image: "Не вдалося прочитати фото. Спробуйте інше."
+avatar_too_large: "Фото завелике — до 5 МБ."
+avatar_file_required: "Оберіть фото."
+avatar_bad_upload: "Фото не надіслалося. Спробуйте ще раз."

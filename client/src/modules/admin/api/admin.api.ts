@@ -1,5 +1,8 @@
 import { api } from '@/shared/api/client';
-import type { DirectoryPerson, Person, ReminderSettings, Role, Unit } from '@/shared/api/types';
+import type { ContactFields, DirectoryPerson, Person, ReminderSettings, Role, Unit } from '@/shared/api/types';
+
+/** Користувач в адмінці: з логіном і контактами (ADR-0025) */
+export type AdminUser = Person & ContactFields;
 
 export interface UserInput {
   login: string;
@@ -9,6 +12,9 @@ export interface UserInput {
   unitId: string | null;
   password?: string;
   isActive?: boolean;
+  email?: string;
+  workPhone?: string;
+  mobilePhone?: string;
 }
 
 export interface UnitInput {
@@ -24,7 +30,7 @@ export const adminKeys = {
 };
 
 export const adminApi = {
-  users: () => api<Person[]>('/users', { query: { all: '1' } }),
+  users: () => api<AdminUser[]>('/users', { query: { all: '1' } }),
   createUser: (v: UserInput) => api<Person>('/users', { method: 'POST', body: v }),
   updateUser: (id: string, v: Partial<UserInput>) => api<Person>(`/users/${id}`, { method: 'PATCH', body: v }),
   directory: () => api<DirectoryPerson[]>('/directory', { query: { all: '1' } }),

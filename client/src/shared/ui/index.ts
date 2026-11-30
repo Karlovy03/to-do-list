@@ -18,6 +18,7 @@ export * from './PeoplePicker';
 export * from './Picker';
 export * from './Popover';
 export * from './ProgressRing';
+export * from './SearchField';
 export * from './Segmented';
 export * from './Sheet';
 export * from './States';

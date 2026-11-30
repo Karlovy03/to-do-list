@@ -13,6 +13,17 @@ export interface Person {
   unitId: string | null;
   isActive: boolean;
   login?: string;
+  /** версія фото (ADR-0025); null — фото немає, ініціали */
+  avatar?: string | null;
+}
+
+export type MobileVisibility = 'ALL' | 'UNIT';
+
+/** Пошта й телефони (ADR-0025); "" — не вказано */
+export interface ContactFields {
+  email: string;
+  workPhone: string;
+  mobilePhone: string;
 }
 
 export interface Unit {
@@ -39,8 +50,10 @@ export interface Prefs {
   cheerOnControlDone: boolean;
 }
 
-export interface Me extends Person {
+export interface Me extends Person, ContactFields {
   login: string;
+  avatar: string | null;
+  mobileVisibility: MobileVisibility;
   prefs: Prefs;
   token?: string;
 }

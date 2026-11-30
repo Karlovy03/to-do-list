@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import type { Person } from '@/shared/api/types';
 import { errorText } from '@/shared/api/errors';
 import { useUnits } from '@/shared/api/people';
 import { unitPath } from '@/shared/lib/units';
 import { t } from '@/shared/lib/texts';
 import { Button, Card, Empty, ErrorState, Loading, Tag } from '@/shared/ui';
+import type { AdminUser } from '../../api/admin.api';
 import { useAdminUsers } from '../../hooks/useAdmin';
 import { PersonRow } from '../PersonRow/PersonRow';
 import { UserSheet } from '../UserSheet/UserSheet';
@@ -12,7 +12,7 @@ import { UserSheet } from '../UserSheet/UserSheet';
 export function UsersTab() {
   const users = useAdminUsers();
   const units = useUnits();
-  const [editing, setEditing] = useState<Person | null | undefined>(undefined);
+  const [editing, setEditing] = useState<AdminUser | null | undefined>(undefined);
 
   return (
     <Card

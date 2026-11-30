@@ -5,7 +5,7 @@ import { api } from './client';
 import type { DirectoryPerson, Person, Unit } from './types';
 
 /** Колеги і довідник контролерів — потрібні завданням, контролю й адмінці */
-export const peopleKeys = { users: ['users'] as const, directory: ['directory'] as const, units: ['units'] as const };
+export const peopleKeys = { users: ['users'] as const, directory: ['directory'] as const, units: ['units'] as const, contacts: ['users', 'contacts'] as const };
 
 export const usePeople = () => useQuery({ queryKey: peopleKeys.users, queryFn: () => api<Person[]>('/users'), staleTime: 5 * 60_000 });
 export const useDirectory = () =>

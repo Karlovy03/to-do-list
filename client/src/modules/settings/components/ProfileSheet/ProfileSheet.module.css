@@ -1,0 +1,68 @@
+.photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+.avatarBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  position: relative;
+  border-radius: 50%;
+}
+.avatarBtn:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--grad-primary);
+  color: var(--on-dark);
+}
+.photoActions {
+  display: flex;
+  gap: var(--s-5);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  min-height: var(--ctrl-s);
+  color: var(--navy-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.link.danger {
+  color: var(--control-deep);
+}
+.link:disabled {
+  opacity: 0.5;
+}
+.fixed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+}
+.fixed span {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.fixed small {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.hint {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
