@@ -35,20 +35,22 @@ export interface AttendanceRow {
 
 const byName = (a: string, b: string) => a.localeCompare(b, 'uk');
 
-/** Які підрозділи стають рядками: з підпорядкованими — кожен прямий нащадок разом зі своїм деревом */
-function groupsOf(root: ReportUnit, sub: boolean, units: ReportUnit[], people: ReportPerson[]) {
+/** «Загальна» — один рядок на весь підрозділ разом із підпорядкованими; «за підрозділами» — рядок на кожен прямий */
+export type ReportMode = 'total' | 'split';
+
+/** Які підрозділи стають рядками: за підрозділами — кожен прямий нащадок разом зі своїм деревом */
+function groupsOf(root: ReportUnit, mode: ReportMode, units: ReportUnit[], people: ReportPerson[]) {
   const children = units.filter((u) => u.parentId === root.id).sort((a, b) => byName(a.name, b.name));
-  if (!sub) return [{ unit: root, ids: new Set([root.id]) }];
-  if (children.length === 0) return [{ unit: root, ids: subtreeIds(root.id, units) }];
+  if (mode === 'total' || children.length === 0) return [{ unit: root, ids: subtreeIds(root.id, units) }];
   // люди чи штат самого керівного підрозділу — окремим рядком перед підпорядкованими
   const own = people.some((p) => p.unitId === root.id) || root.staffCount !== null ? [{ unit: root, ids: new Set([root.id]) }] : [];
   return [...own, ...children.map((c) => ({ unit: c, ids: subtreeIds(c.id, units) }))];
 }
 
 /** Людей на день: absences — відсутності саме цього дня (у людини їх не більше однієї) */
-export function attendanceRows(root: ReportUnit, sub: boolean, units: ReportUnit[], people: ReportPerson[], absences: ReportAbsence[]): AttendanceRow[] {
+export function attendanceRows(root: ReportUnit, mode: ReportMode, units: ReportUnit[], people: ReportPerson[], absences: ReportAbsence[]): AttendanceRow[] {
   const kindOf = new Map(absences.map((a) => [a.userId, a.kind]));
-  return groupsOf(root, sub, units, people).map(({ unit, ids }) => {
+  return groupsOf(root, mode, units, people).map(({ unit, ids }) => {
     const staffed = units.filter((u) => ids.has(u.id) && u.staffCount !== null);
     const members = people.filter((p) => p.unitId !== null && ids.has(p.unitId));
     const columns = REPORT_COLUMNS.map((kinds) => {

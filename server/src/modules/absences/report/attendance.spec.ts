@@ -18,8 +18,14 @@ const people = [
 const dept = units[0];
 
 describe('рядки довідки', () => {
-  it('з підпорядкованими: сам департамент, потім відділи за абеткою, кожен разом зі своїм деревом', () => {
-    const rows = attendanceRows(dept, true, units, people, []);
+  it('загальна — один рядок на весь департамент разом із підпорядкованими', () => {
+    const absences = [{ userId: 'g1', kind: 'VACATION' as const }, { userId: 'c1', kind: 'MOBILIZED' as const }];
+    const rows = attendanceRows(dept, 'total', units, people, absences);
+    expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([['Департамент', 11, 5]]);
+    expect(rows[0].columns.map((c) => c.count)).toEqual([0, 0, 1, 0, 1, 0]);
+  });
+  it('за підрозділами: сам департамент, потім відділи за абеткою, кожен разом зі своїм деревом', () => {
+    const rows = attendanceRows(dept, 'split', units, people, []);
     expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([
       ['Департамент', 2, 1],
       ['Відділ аналітики', 9, 3],
@@ -33,19 +39,19 @@ describe('рядки довідки', () => {
       { userId: 'a2', kind: 'FAMILY' as const },
       { userId: 'c1', kind: 'BUSINESS_TRIP' as const },
     ];
-    const [, analytics, control] = attendanceRows(dept, true, units, people, absences);
+    const [, analytics, control] = attendanceRows(dept, 'split', units, people, absences);
     expect(analytics.columns.map((c) => c.count)).toEqual([0, 0, 2, 0, 0, 1]);
     expect(analytics.columns[2].names).toEqual(['Хижняк Тетяна', 'Чайка Юлія']);
     expect(analytics.columns[5].names).toEqual(['Бондар Андрій']);
     expect(control.columns[0]).toEqual({ count: 1, names: ['Шевченко Оксана'] });
   });
-  it('без підпорядкованих — один рядок лише з людьми самого підрозділу', () => {
-    const rows = attendanceRows(units[2], false, units, people, []);
-    expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([['Відділ аналітики', 6, 2]]);
+  it('підрозділ без підпорядкованих і «за підрозділами» — один рядок', () => {
+    const rows = attendanceRows(units[3], 'split', units, people, []);
+    expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([['Група звітності', 3, 1]]);
   });
   it('департамент без власних людей і штату окремим рядком не йде', () => {
     const empty = { ...dept, staffCount: null };
-    const rows = attendanceRows(empty, true, [empty, ...units.slice(1)], people.filter((p) => p.unitId !== 'dept'), []);
+    const rows = attendanceRows(empty, 'split', [empty, ...units.slice(1)], people.filter((p) => p.unitId !== 'dept'), []);
     expect(rows.map((r) => r.unitName)).toEqual(['Відділ аналітики', 'Відділ контролю']);
   });
 });

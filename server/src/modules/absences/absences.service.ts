@@ -66,16 +66,26 @@ export const absencesService = {
     return updated;
   },
 
-  /** Довідка про вихід на роботу на день (ADR-0026): .xlsx за паперовою формою, лише керівникам підрозділу */
-  async attendance(viewer: Viewer, q: AttendanceQuery) {
+  /** Довідка про вихід на роботу за період (ADR-0026): рядки на кожен день; лише керівникам підрозділу */
+  async attendanceDays(viewer: Viewer, q: AttendanceQuery) {
     const units = await unitsRepository.list();
     const root = units.find((u) => u.id === q.unitId);
     if (!root) throw notFound();
     if (!canExportAttendance(viewer, root.id)) throw forbidden('attendance_not_allowed');
     const people = await usersRepository.findActiveByUnits(units.map((u) => u.id));
-    const absences = await repo.inRange(q.day, q.day, people.map((p) => p.id));
-    const rows = attendanceRows(root, q.sub, units, people, absences);
-    return { file: writeXlsx(attendanceSheet(rows, q.day)), name: tx('absences.report.file', { date: dottedDay(q.day) }) };
+    const absences = await repo.inRange(q.from, q.to, people.map((p) => p.id));
+    const days = Array.from({ length: daysBetween(q.from, q.to) + 1 }, (_, i) => addDays(q.from, i));
+    return days.map((day) => {
+      const onDay = absences.filter((a) => dayKey(a.startDay) <= day && day <= dayKey(a.endDay));
+      return { day, rows: attendanceRows(root, q.mode, units, people, onDay) };
+    });
+  },
+
+  /** Той самий звіт файлом .xlsx — аркуш на кожен день */
+  async attendance(viewer: Viewer, q: AttendanceQuery) {
+    const days = await absencesService.attendanceDays(viewer, q);
+    const date = q.from === q.to ? dottedDay(q.from) : `${dottedDay(q.from)}–${dottedDay(q.to)}`;
+    return { file: writeXlsx(days.map((d) => attendanceSheet(d.rows, d.day))), name: tx('absences.report.file', { date }) };
   },
 
   async remove(viewer: Viewer, id: string) {

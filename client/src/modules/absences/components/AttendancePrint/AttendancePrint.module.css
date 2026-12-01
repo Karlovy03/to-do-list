@@ -1,0 +1,72 @@
+/* Паперова форма довідки: альбомний аркуш на кожен день, Times New Roman, межі — як у зразку */
+@page attendance {
+  size: A4 landscape;
+  margin: 12mm 10mm;
+}
+.sheet {
+  page: attendance;
+  color: var(--ink);
+  font-family: var(--font-form);
+  font-size: var(--fs-small);
+  line-height: var(--lh-tight);
+}
+.sheet + .sheet {
+  break-before: page;
+}
+.title {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  text-align: center;
+}
+.title + .title {
+  margin-bottom: var(--s-3);
+}
+.form {
+  width: 100%;
+  border: 2px solid var(--ink);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.unitCol {
+  width: 15%;
+}
+.numCol {
+  width: 7%;
+}
+.form th,
+.form td {
+  padding: var(--s-1);
+  border: 1px solid var(--ink);
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+}
+.form thead tr:last-child th {
+  border-bottom-width: 2px;
+}
+.rotated {
+  height: 190px;
+}
+/* знизу догори, як у зразку */
+.rotated span {
+  display: inline-block;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+.unit {
+  break-inside: avoid;
+  border-bottom: 2px solid var(--ink);
+}
+.formula {
+  background: var(--blue-soft);
+  print-color-adjust: exact;
+}
+.names td {
+  height: 90px;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+.names i {
+  font-weight: 400;
+}

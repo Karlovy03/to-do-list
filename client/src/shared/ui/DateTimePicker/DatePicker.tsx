@@ -13,10 +13,12 @@ interface Props {
   label: string;
   /** найраніший день; типово — сьогодні */
   min?: string;
+  /** як показати обраний день; типово — «Сьогодні, 1 грудня» */
+  format?: (day: string) => string;
 }
 
 /** Вибір дня без часу — той самий власний календар, що й для терміну (без системних вікон браузера) */
-export function DatePicker({ value, onChange, label, min }: Props) {
+export function DatePicker({ value, onChange, label, min, format = dayTitle }: Props) {
   return (
     <DateTimePicker
       label={label}
@@ -24,7 +26,7 @@ export function DatePicker({ value, onChange, label, min }: Props) {
       onChange={(d) => onChange(dayOf(d))}
       withTime={false}
       minDay={min ? partsOf(min) : undefined}
-      format={(d) => dayTitle(dayOf(d))}
+      format={(d) => format(dayOf(d))}
       icon="calendar"
     />
   );

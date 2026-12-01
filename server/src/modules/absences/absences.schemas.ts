@@ -21,12 +21,18 @@ export const listAbsencesQuery = z
   .object({ from: day, to: day })
   .refine((q) => q.to >= q.from && Date.parse(q.to) - Date.parse(q.from) <= 366 * 864e5, { message: 'bad_range' });
 
-/** Довідка про вихід на роботу: день, підрозділ і чи разом із підпорядкованими (як на «В строю») */
-export const attendanceQuery = z.object({
-  day,
-  unitId: z.string().min(1).max(40),
-  sub: z.enum(['0', '1']).default('1').transform((s) => s === '1'),
-});
+/** Найдовший період довідки: аркуш на кожен день, тож місяць — уже 31 аркуш */
+export const MAX_REPORT_DAYS = 31;
+
+/** Довідка про вихід на роботу: період (аркуш на день), підрозділ, загальна чи за підрозділами (ADR-0026) */
+export const attendanceQuery = z
+  .object({
+    from: day,
+    to: day,
+    unitId: z.string().min(1).max(40),
+    mode: z.enum(['total', 'split']).default('total'),
+  })
+  .refine((q) => q.to >= q.from && Date.parse(q.to) - Date.parse(q.from) < MAX_REPORT_DAYS * 864e5, { message: 'bad_range' });
 
 export type CreateAbsenceInput = z.infer<typeof createAbsenceSchema>;
 export type UpdateAbsenceInput = z.infer<typeof updateAbsenceSchema>;

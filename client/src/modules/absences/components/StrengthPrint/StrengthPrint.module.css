@@ -1,43 +1,130 @@
-/* Аркуш A4 «Особовий склад» (Figma 36); на екрані не показується — [data-print='only'] */
+/* Аркуш A4 «Особовий склад» (Figma 64); на екрані не показується — [data-print='only'] */
 .sheet {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--s-5);
   color: var(--ink);
+  font-size: var(--fs-small);
+  print-color-adjust: exact;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 3px solid var(--navy);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+}
+.brand b {
+  color: var(--navy);
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+.brand span,
+.formed {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+.formed {
+  margin-left: auto;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  text-align: center;
 }
 .head h1 {
   font-size: var(--fs-title);
   font-weight: 800;
+  text-transform: uppercase;
 }
-.head p {
-  color: var(--ink-2);
-  font-weight: 600;
-}
-.summary {
-  color: var(--navy-ink);
-  font-weight: 700;
-}
-.sheet h2 {
-  margin-top: var(--s-2);
+.on {
   font-size: var(--fs-body);
   font-weight: 700;
 }
+.unitLine {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+.tile b {
+  font-size: var(--fs-title);
+  font-weight: 800;
+}
+.tile span {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+.accent {
+  border: 1.5px solid var(--navy);
+  background: var(--blue-soft);
+}
+.accent b {
+  color: var(--navy);
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.part h2 {
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+.count {
+  margin-left: var(--s-1);
+  padding: 1px var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.empty {
+  color: var(--ink-2);
+}
 .table {
   width: 100%;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-collapse: collapse;
+  border-radius: var(--r-control);
+  border-collapse: separate;
+  border-spacing: 0;
 }
 .table th,
 .table td {
-  padding: var(--s-2) 10px;
+  padding: var(--s-2) var(--s-3);
   border-bottom: 1px solid var(--line-soft);
   text-align: left;
   vertical-align: top;
 }
 .table th {
-  background: var(--surface-sunken);
   color: var(--ink-2);
-  font-weight: 600;
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.table tbody tr:nth-child(odd) {
+  background: var(--canvas);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .table thead {
   display: table-header-group;
@@ -45,8 +132,45 @@
 .table tr {
   break-inside: avoid;
 }
+.name {
+  font-weight: 700;
+}
+.present {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.present div {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--s-3);
+  break-inside: avoid;
+}
+.present dt {
+  color: var(--navy);
+  font-weight: 700;
+}
+.note {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+.signs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-6);
+  margin-top: var(--s-12);
+  break-inside: avoid;
+}
+.signs span {
+  padding-top: var(--s-1);
+  border-top: 1px solid var(--ink-3);
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
 .foot {
-  margin-top: var(--s-3);
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: var(--fs-label);
 }
