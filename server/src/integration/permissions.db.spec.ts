@@ -29,6 +29,7 @@ describe.skipIf(!run)('права на реальній базі (ADR-0012)', ()
     const a = await prisma.unit.create({ data: { name: `${tag} Відділ А`, parentId: dept.id } });
     const b = await prisma.unit.create({ data: { name: `${tag} Відділ Б`, parentId: dept.id } });
     ids.unitA = a.id;
+    ids.dept = dept.id;
     const user = async (key: string, role: 'ADMIN' | 'DIRECTOR' | 'MANAGER' | 'MEMBER', unitId: string | null) => {
       ids[key] = (await prisma.user.create({ data: { login: `${tag}-${key}`, fullName: `${tag} ${key}`, role, unitId, passwordHash: 'x' } })).id;
     };
@@ -142,5 +143,18 @@ describe.skipIf(!run)('права на реальній базі (ADR-0012)', ()
     expect(await call('headB', 'DELETE', `/absences/${id}`)).toBe(403);
     expect(await call('execB', 'GET', `/absences?from=${day}&to=${day}`)).toBe(200);
     expect(await call('headA', 'DELETE', `/absences/${id}`)).toBe(204);
+  });
+
+  it('довідка про вихід на роботу (ADR-0026): виконавець і сусідній керівник — 403; свій керівник, вищий і директор — .xlsx', async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const path = (unitId: string) => `/absences/attendance.xlsx?day=${day}&unitId=${unitId}`;
+    expect(await call('execA', 'GET', path(ids.unitA))).toBe(403);
+    expect(await call('headB', 'GET', path(ids.unitA))).toBe(403);
+    expect(await call('headA', 'GET', path(ids.dept))).toBe(403);
+    expect(await call('director', 'GET', path('missing'))).toBe(404);
+    for (const who of ['headA', 'chief', 'director']) expect(await call(who, 'GET', path(ids.unitA))).toBe(200);
+    const res = await fetch(`${base}/api${path(ids.dept)}`, { headers: as('chief') });
+    expect(res.headers.get('content-type')).toContain('spreadsheetml');
+    expect(Buffer.from(await res.arrayBuffer()).subarray(0, 2).toString()).toBe('PK');
   });
 });

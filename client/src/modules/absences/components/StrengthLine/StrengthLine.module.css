@@ -32,3 +32,10 @@
 .family {
   color: var(--blue-ink);
 }
+
+.trip {
+  color: var(--done-ink);
+}
+.mobilized {
+  color: var(--navy-ink);
+}

@@ -6,7 +6,7 @@ import { t } from '@/shared/lib/texts';
 import { verticalOf } from '@/shared/lib/vertical';
 import { Button, Chip, Chips, DatePicker, FieldGroup, Icon, Picker, SheetFooter } from '@/shared/ui';
 import type { AbsenceInput } from '../../api/absences.api';
-import { daysLabel, KINDS, returnDay } from '../../lib/absence';
+import { daysLabel, KINDS, LONG_KINDS, returnDay } from '../../lib/absence';
 import css from './AbsenceForm.module.css';
 
 const PRESETS = [1, 3, 5];
@@ -66,7 +66,7 @@ export function AbsenceForm({ me, initial, active = true, busy, onSubmit }: Prop
         </Chips>
       </FieldGroup>
       <FieldGroup label={t('absences.form.start')}>
-        <DatePicker label={t('absences.form.start')} value={start} min={addDays(today, -BACK_DAYS)} onChange={setStart} />
+        <DatePicker label={t('absences.form.start')} value={start} min={LONG_KINDS.includes(kind) ? undefined : addDays(today, -BACK_DAYS)} onChange={setStart} />
       </FieldGroup>
       <FieldGroup label={t('absences.form.duration')}>
         <Chips>

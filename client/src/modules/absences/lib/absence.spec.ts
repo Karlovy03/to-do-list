@@ -36,7 +36,7 @@ describe('«В строю»', () => {
   const all = [sick, absence('a2', 'shevchenko', 'VACATION', '2026-11-20', '2026-12-01'), absence('a3', 'melnyk', 'VACATION', '2026-12-01', '2026-12-14'), absence('a4', 'savchuk', 'FAMILY', '2027-01-05', '2027-01-05')];
   it('на день: хто в строю, хто відсутній, за видами', () => {
     const s = strengthOn(people, all, TODAY);
-    expect([s.total, s.present.map((p) => p.id), s.absent.map((x) => x.person.id), s.byKind]).toEqual([4, ['melnyk', 'savchuk'], ['bondar', 'shevchenko'], { VACATION: 1, SICK_LEAVE: 1, FAMILY: 0 }]);
+    expect([s.total, s.present.map((p) => p.id), s.absent.map((x) => x.person.id), s.byKind]).toEqual([4, ['melnyk', 'savchuk'], ['bondar', 'shevchenko'], { VACATION: 1, SICK_LEAVE: 1, FAMILY: 0, BUSINESS_TRIP: 0, CHILD_CARE: 0, MOBILIZED: 0, OTHER: 0 }]);
   });
   it('29-го Бондар уже в строю', () => {
     expect(absenceOf(all, 'bondar', '2026-11-29')).toBeUndefined();

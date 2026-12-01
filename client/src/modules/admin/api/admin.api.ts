@@ -20,6 +20,7 @@ export interface UserInput {
 export interface UnitInput {
   name: string;
   parentId: string | null;
+  staffCount: number | null;
 }
 
 export type PersonInput = Pick<DirectoryPerson, 'fullName' | 'position' | 'organization'> & { isActive?: boolean };

@@ -1,6 +1,7 @@
+import { zeroByKind } from '@/modules/absences';
 import { phaseOf, type EventPhase } from '@/modules/events';
 import { timeToneOf, type TaskTone } from '@/modules/tasks';
-import type { AbsenceKind, Person, Role, Unit } from '@/shared/api/types';
+import type { Person, Role, Unit } from '@/shared/api/types';
 import { flattenTree } from '@/shared/lib/units';
 import type { CalAbsence, CalEvent, CalItem, CalTask } from '../api/calendar.api';
 import { place, withLanes, type Placed, type Span } from './layout';
@@ -69,12 +70,12 @@ export function rowContent(items: CalItem[], day: string, win: Span, now: Date):
 
 /** Скільки з показаних людей на службі в цей день і хто з якої причини відсутній */
 export function dayStrength(people: Person[], items: CalItem[], day: string) {
-  const byKind: Record<AbsenceKind, number> = { VACATION: 0, SICK_LEAVE: 0, FAMILY: 0 };
+  const byKind = zeroByKind();
   for (const p of people) {
     const a = absenceOn(items.filter((i) => i.personIds.includes(p.id)), day);
     if (a) byKind[a.absenceKind] += 1;
   }
-  const absent = byKind.VACATION + byKind.SICK_LEAVE + byKind.FAMILY;
+  const absent = Object.values(byKind).reduce((n, v) => n + v, 0);
   return { present: people.length - absent, total: people.length, byKind };
 }
 

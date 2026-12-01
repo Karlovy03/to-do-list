@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Viewer } from '../access';
 
 const repo = vi.hoisted(() => ({ findById: vi.fn(), overlapping: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), inRange: vi.fn() }));
-const users = vi.hoisted(() => ({ findById: vi.fn() }));
+const users = vi.hoisted(() => ({ findById: vi.fn(), findActiveByUnits: vi.fn() }));
+const units = vi.hoisted(() => ({ list: vi.fn() }));
 vi.mock('./absences.repository', () => ({ absencesRepository: repo }));
 vi.mock('../users', () => ({ usersRepository: users }));
+vi.mock('../units', async (orig) => ({ ...(await orig<typeof import('../units')>()), unitsRepository: units }));
 
 const { absencesService: svc } = await import('./absences.service');
 
@@ -41,6 +43,45 @@ describe('заведення', () => {
     await expect(svc.create(bondar, { kind: 'FAMILY', startDay: '2026-11-27', endDay: '2026-11-26' }, NOW)).rejects.toMatchObject({ status: 400 });
     await expect(svc.create(bondar, { kind: 'VACATION', startDay: '2026-12-01', endDay: '2027-04-01' }, NOW)).rejects.toMatchObject({ code: 'absence_too_long' });
     await expect(svc.create(bondar, { kind: 'SICK_LEAVE', startDay: '2026-09-20', endDay: '2026-09-22' }, NOW)).rejects.toMatchObject({ code: 'absence_too_old' });
+  });
+});
+
+describe('довгі види: догляд за дитиною й мобілізація', () => {
+  it('почались давно й тривають понад 120 днів — можна', async () => {
+    await svc.create(bondar, { kind: 'MOBILIZED', startDay: '2024-03-01', endDay: '2027-03-01' }, NOW);
+    await svc.create(bondar, { kind: 'CHILD_CARE', startDay: '2025-06-01', endDay: '2028-06-01' }, NOW);
+    expect(repo.create).toHaveBeenCalledTimes(2);
+  });
+  it('кінець далі ніж за три роки — 400; інші види, як і раніше, до 120 днів', async () => {
+    await expect(svc.create(bondar, { kind: 'MOBILIZED', startDay: '2026-11-26', endDay: '2030-01-01' }, NOW)).rejects.toMatchObject({ code: 'absence_too_far' });
+    await expect(svc.create(bondar, { kind: 'BUSINESS_TRIP', startDay: '2026-12-01', endDay: '2027-04-01' }, NOW)).rejects.toMatchObject({ code: 'absence_too_long' });
+    await expect(svc.create(bondar, { kind: 'OTHER', startDay: '2026-09-20', endDay: '2026-09-20' }, NOW)).rejects.toMatchObject({ code: 'absence_too_old' });
+  });
+  it('зміна виду на короткий перевіряє довжину вже за ним', async () => {
+    repo.findById.mockResolvedValue(absence({ kind: 'MOBILIZED', startDay: new Date('2026-01-01T00:00:00Z'), endDay: new Date('2027-01-01T00:00:00Z') }));
+    await expect(svc.update(bondar, 'a1', { kind: 'VACATION' }, NOW)).rejects.toMatchObject({ code: 'absence_too_long' });
+  });
+});
+
+describe('довідка про вихід на роботу', () => {
+  const dept = { id: 'analytics', name: 'Відділ аналітики', parentId: null, staffCount: 5 };
+  beforeEach(() => {
+    units.list.mockResolvedValue([dept]);
+    users.findActiveByUnits.mockResolvedValue([{ id: 'bondar', fullName: 'Бондар Андрій', unitId: 'analytics' }]);
+    repo.inRange.mockResolvedValue([]);
+  });
+  it('керівник підрозділу отримує .xlsx з датою в імені; відсутності — лише цього дня', async () => {
+    const r = await svc.attendance(lead, { day: '2026-11-26', unitId: 'analytics', sub: true });
+    expect(r.name).toBe('Довідка про вихід на роботу 26.11.2026.xlsx');
+    expect(r.file.subarray(0, 2).toString()).toBe('PK');
+    expect(repo.inRange).toHaveBeenCalledWith('2026-11-26', '2026-11-26', ['bondar']);
+  });
+  it('виконавець — 403, сусідній керівник — 403, невідомий підрозділ — 404', async () => {
+    await expect(svc.attendance(bondar, { day: '2026-11-26', unitId: 'analytics', sub: true })).rejects.toMatchObject({ status: 403 });
+    const neighbour = viewer('tkachenko', 'MANAGER', new Set(['control']), 'control');
+    await expect(svc.attendance(neighbour, { day: '2026-11-26', unitId: 'analytics', sub: true })).rejects.toMatchObject({ status: 403 });
+    await expect(svc.attendance(lead, { day: '2026-11-26', unitId: 'nope', sub: true })).rejects.toMatchObject({ status: 404 });
+    expect(users.findActiveByUnits).not.toHaveBeenCalled();
   });
 });
 

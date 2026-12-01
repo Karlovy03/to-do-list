@@ -1,10 +1,16 @@
+import type { AbsenceKind } from '@prisma/client';
 import { badRequest, conflict, forbidden, notFound } from '../../core/http-error';
+import { tx } from '../../core/texts';
+import { writeXlsx } from '../../core/xlsx/workbook';
 import { addDays, dayKey, daysBetween, kyivDay } from '../../core/time';
 import type { Viewer } from '../access';
+import { unitsRepository } from '../units';
 import { usersRepository } from '../users';
-import { canChangeAbsence, canCreateAbsenceFor } from './absences.policy';
+import { canChangeAbsence, canCreateAbsenceFor, canExportAttendance } from './absences.policy';
 import { absencesRepository as repo } from './absences.repository';
-import type { CreateAbsenceInput, ListAbsencesQuery, UpdateAbsenceInput } from './absences.schemas';
+import type { AttendanceQuery, CreateAbsenceInput, ListAbsencesQuery, UpdateAbsenceInput } from './absences.schemas';
+import { attendanceRows } from './report/attendance';
+import { attendanceSheet, dottedDay } from './report/attendance.sheet';
 import { announce } from '../live';
 
 /** Відсутності бачать усі (ADR-0019) — сигнал теж усім (ADR-0021) */
@@ -13,9 +19,16 @@ const announceAbsence = (id: string) => announce({ t: 'absence', id }, () => tru
 /** До 120 днів поспіль; заднім числом — до 60 днів: лікарняний часто заводять уже після */
 export const MAX_DAYS = 120;
 export const MAX_BACK_DAYS = 60;
+/** Догляд за дитиною й мобілізація тривають роками і почались давно: лише межа кінця — до трьох років наперед (ADR-0026) */
+export const LONG_KINDS: readonly AbsenceKind[] = ['CHILD_CARE', 'MOBILIZED'];
+export const MAX_LONG_AHEAD_DAYS = 3 * 366;
 
-function checkDays(start: string, end: string, today: string, startChanged: boolean) {
+function checkDays(kind: AbsenceKind, start: string, end: string, today: string, startChanged: boolean) {
   if (end < start) throw badRequest('absence_bad_range');
+  if (LONG_KINDS.includes(kind)) {
+    if (daysBetween(today, end) > MAX_LONG_AHEAD_DAYS) throw badRequest('absence_too_far');
+    return;
+  }
   if (daysBetween(start, end) + 1 > MAX_DAYS) throw badRequest('absence_too_long');
   if (startChanged && daysBetween(start, today) > MAX_BACK_DAYS) throw badRequest('absence_too_old');
 }
@@ -35,7 +48,7 @@ export const absencesService = {
     const person = !input.userId || input.userId === viewer.id ? viewer : await usersRepository.findById(input.userId);
     if (!person || !person.isActive) throw badRequest('absence_person_not_found');
     if (!canCreateAbsenceFor(viewer, person)) throw forbidden('absence_not_allowed');
-    checkDays(input.startDay, input.endDay, kyivDay(now), true);
+    checkDays(input.kind, input.startDay, input.endDay, kyivDay(now), true);
     if (await repo.overlapping(person.id, input.startDay, input.endDay)) throw conflict('absence_overlap');
     const created = await repo.create({ userId: person.id, kind: input.kind, startDay: input.startDay, endDay: input.endDay, createdById: viewer.id });
     announceAbsence(created.id);
@@ -46,11 +59,23 @@ export const absencesService = {
     const a = await loadChangeable(viewer, id);
     const start = input.startDay ?? dayKey(a.startDay);
     const end = input.endDay ?? dayKey(a.endDay);
-    checkDays(start, end, kyivDay(now), input.startDay !== undefined && input.startDay !== dayKey(a.startDay));
+    checkDays(input.kind ?? a.kind, start, end, kyivDay(now), input.startDay !== undefined && input.startDay !== dayKey(a.startDay));
     if (await repo.overlapping(a.userId, start, end, a.id)) throw conflict('absence_overlap');
     const updated = await repo.update(id, input);
     announceAbsence(id);
     return updated;
+  },
+
+  /** Довідка про вихід на роботу на день (ADR-0026): .xlsx за паперовою формою, лише керівникам підрозділу */
+  async attendance(viewer: Viewer, q: AttendanceQuery) {
+    const units = await unitsRepository.list();
+    const root = units.find((u) => u.id === q.unitId);
+    if (!root) throw notFound();
+    if (!canExportAttendance(viewer, root.id)) throw forbidden('attendance_not_allowed');
+    const people = await usersRepository.findActiveByUnits(units.map((u) => u.id));
+    const absences = await repo.inRange(q.day, q.day, people.map((p) => p.id));
+    const rows = attendanceRows(root, q.sub, units, people, absences);
+    return { file: writeXlsx(attendanceSheet(rows, q.day)), name: tx('absences.report.file', { date: dottedDay(q.day) }) };
   },
 
   async remove(viewer: Viewer, id: string) {

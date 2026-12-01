@@ -1,7 +1,7 @@
 import type { Absence, AbsenceKind, Person, Unit } from '@/shared/api/types';
 import { addDays } from '@/shared/lib/days';
 import { flattenTree, subtree } from '@/shared/lib/units';
-import { absenceOf } from './absence';
+import { absenceOf, zeroByKind } from './absence';
 
 export interface Strength {
   total: number;
@@ -12,7 +12,7 @@ export interface Strength {
 
 /** «В строю» на день: хто на службі, хто відсутній і з якої причини */
 export function strengthOn(people: Person[], absences: Absence[], day: string): Strength {
-  const byKind: Record<AbsenceKind, number> = { VACATION: 0, SICK_LEAVE: 0, FAMILY: 0 };
+  const byKind = zeroByKind();
   const present: Person[] = [];
   const absent: Strength['absent'] = [];
   for (const person of people) {

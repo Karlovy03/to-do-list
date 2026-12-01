@@ -4,7 +4,7 @@ export { MyAbsences } from './components/MyAbsences/MyAbsences';
 export { AbsenceBadge } from './components/AbsenceBadge/AbsenceBadge';
 export { useUpcomingAbsences } from './hooks/useAbsences';
 export { absenceKeys } from './api/absences.api';
-export { absenceLabel, absenceOf, covers, KINDS } from './lib/absence';
+export { absenceLabel, absenceOf, covers, KINDS, zeroByKind } from './lib/absence';
 export { AbsenceWarning } from './components/AbsenceWarning/AbsenceWarning';
 export { useAbsenceMark } from './hooks/useAbsenceMark';
 export { StrengthLine } from './components/StrengthLine/StrengthLine';

@@ -6,7 +6,7 @@ import { groupByUnit, matches } from './contacts';
 const person = (id: string, fullName: string, unitId: string | null, extra: Partial<Contact> = {}): Contact => ({
   id, fullName, unitId, position: '', role: 'MEMBER', isActive: true, email: '', workPhone: '', mobilePhone: '', avatar: null, ...extra,
 });
-const unit = (id: string, name: string, parentId: string | null = null): Unit => ({ id, name, parentId, users: 0, children: 0 });
+const unit = (id: string, name: string, parentId: string | null = null): Unit => ({ id, name, parentId, staffCount: null, users: 0, children: 0 });
 
 describe('пошук у «Контактах»', () => {
   const c = person('1', 'Шевченко Оксана Іванівна', 'a', { position: 'Старший інспектор', email: 'o.shevchenko@npu.gov.ua', workPhone: '31-05', mobilePhone: '+380 63 905 71 26' });

@@ -3,7 +3,13 @@ import { addDays, dayOf, dayRange, dayText } from '@/shared/lib/days';
 import { pluralForm } from '@/shared/lib/plural';
 import { t } from '@/shared/lib/texts';
 
-export const KINDS: AbsenceKind[] = ['VACATION', 'SICK_LEAVE', 'FAMILY'];
+export const KINDS: AbsenceKind[] = ['VACATION', 'SICK_LEAVE', 'FAMILY', 'BUSINESS_TRIP', 'CHILD_CARE', 'MOBILIZED', 'OTHER'];
+
+/** Тривають роками й почались давно: без межі «заднім числом» (як на сервері, ADR-0026) */
+export const LONG_KINDS: AbsenceKind[] = ['CHILD_CARE', 'MOBILIZED'];
+
+/** Лічильник за видами з нулями */
+export const zeroByKind = () => Object.fromEntries(KINDS.map((k) => [k, 0])) as Record<AbsenceKind, number>;
 
 /** День усередині відсутності; кінець включно */
 export const covers = (a: Pick<Absence, 'startDay' | 'endDay'>, day: string) => a.startDay <= day && day <= a.endDay;

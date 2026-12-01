@@ -83,7 +83,7 @@ describe('відсутність у сітці', () => {
   });
   it('«В строю» над «Днем»: відсутній у цей день не в строю', () => {
     const p = (id: string) => ({ id }) as Person;
-    expect(dayStrength([p('p1'), p('p2'), p('p3')], [sick], DAY)).toEqual({ present: 2, total: 3, byKind: { VACATION: 0, SICK_LEAVE: 1, FAMILY: 0 } });
+    expect(dayStrength([p('p1'), p('p2'), p('p3')], [sick], DAY)).toEqual({ present: 2, total: 3, byKind: { VACATION: 0, SICK_LEAVE: 1, FAMILY: 0, BUSINESS_TRIP: 0, CHILD_CARE: 0, MOBILIZED: 0, OTHER: 0 } });
     expect(dayStrength([p('p1')], [sick], '2026-11-27').present).toBe(1);
   });
 });

@@ -21,6 +21,7 @@ import { StrengthCounter } from '../../components/StrengthCounter/StrengthCounte
 import { StrengthPrint } from '../../components/StrengthPrint/StrengthPrint';
 import { UnitSheet } from '../../components/UnitSheet/UnitSheet';
 import { useAbsences } from '../../hooks/useAbsences';
+import { downloadAttendance } from '../../lib/download';
 import { readStrength, writeStrength, type StrengthParams } from '../../lib/params';
 import { byUnit, peopleOf, strengthOn, upcomingFor } from '../../lib/strength';
 import css from './StrengthPage.module.css';
@@ -136,10 +137,15 @@ function Strength({ me }: { me: Me }) {
           eyebrow={wc === 'xs' ? undefined : formatLongDate(now)}
           title={t('absences.strength.title')}
           actions={
-            wc === 'xs' || !paper ? undefined : (
-              <Button variant="primary" icon="printer" onClick={() => window.print()}>
-                {t('absences.print.print')}
-              </Button>
+            wc === 'xs' || !paper || !unitId ? undefined : (
+              <>
+                <Button variant="outline" icon="download" onClick={() => downloadAttendance(params.day, unitId, params.sub)}>
+                  {t('absences.strength.excel')}
+                </Button>
+                <Button variant="primary" icon="printer" onClick={() => window.print()}>
+                  {t('absences.print.print')}
+                </Button>
+              </>
             )
           }
         />
