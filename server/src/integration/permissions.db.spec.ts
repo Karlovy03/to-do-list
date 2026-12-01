@@ -145,14 +145,17 @@ describe.skipIf(!run)('права на реальній базі (ADR-0012)', ()
     expect(await call('headA', 'DELETE', `/absences/${id}`)).toBe(204);
   });
 
-  it('довідка про вихід на роботу (ADR-0026): виконавець і сусідній керівник — 403; свій керівник, вищий і директор — .xlsx', async () => {
+  it('довідка про вихід на роботу (ADR-0026): виконавець і сусідній керівник — 403; свій керівник, вищий і директор — .xlsx і рядки для PDF', async () => {
     const day = new Date().toISOString().slice(0, 10);
-    const path = (unitId: string) => `/absences/attendance.xlsx?day=${day}&unitId=${unitId}`;
-    expect(await call('execA', 'GET', path(ids.unitA))).toBe(403);
-    expect(await call('headB', 'GET', path(ids.unitA))).toBe(403);
-    expect(await call('headA', 'GET', path(ids.dept))).toBe(403);
-    expect(await call('director', 'GET', path('missing'))).toBe(404);
-    for (const who of ['headA', 'chief', 'director']) expect(await call(who, 'GET', path(ids.unitA))).toBe(200);
+    const query = (unitId: string) => `?from=${day}&to=${day}&unitId=${unitId}`;
+    const path = (unitId: string) => `/absences/attendance.xlsx${query(unitId)}`;
+    for (const p of [path, (u: string) => `/absences/attendance${query(u)}`]) {
+      expect(await call('execA', 'GET', p(ids.unitA))).toBe(403);
+      expect(await call('headB', 'GET', p(ids.unitA))).toBe(403);
+      expect(await call('headA', 'GET', p(ids.dept))).toBe(403);
+      expect(await call('director', 'GET', p('missing'))).toBe(404);
+      for (const who of ['headA', 'chief', 'director']) expect(await call(who, 'GET', p(ids.unitA))).toBe(200);
+    }
     const res = await fetch(`${base}/api${path(ids.dept)}`, { headers: as('chief') });
     expect(res.headers.get('content-type')).toContain('spreadsheetml');
     expect(Buffer.from(await res.arrayBuffer()).subarray(0, 2).toString()).toBe('PK');

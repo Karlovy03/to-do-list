@@ -94,7 +94,8 @@ export function attendanceSheet(rows: AttendanceRow[], day: string): Sheet {
   });
 
   return {
-    name: k('sheet'),
+    // аркуш на кожен день періоду — назва аркуша і є днем
+    name: dottedDay(day),
     font: FONT,
     widths: WIDTHS,
     heights,

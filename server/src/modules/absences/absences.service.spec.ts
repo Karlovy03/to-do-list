@@ -70,17 +70,29 @@ describe('довідка про вихід на роботу', () => {
     users.findActiveByUnits.mockResolvedValue([{ id: 'bondar', fullName: 'Бондар Андрій', unitId: 'analytics' }]);
     repo.inRange.mockResolvedValue([]);
   });
+  const q = (from: string, to = from, unitId = 'analytics') => ({ from, to, unitId, mode: 'total' as const });
   it('керівник підрозділу отримує .xlsx з датою в імені; відсутності — лише цього дня', async () => {
-    const r = await svc.attendance(lead, { day: '2026-11-26', unitId: 'analytics', sub: true });
+    const r = await svc.attendance(lead, q('2026-11-26'));
     expect(r.name).toBe('Довідка про вихід на роботу 26.11.2026.xlsx');
     expect(r.file.subarray(0, 2).toString()).toBe('PK');
     expect(repo.inRange).toHaveBeenCalledWith('2026-11-26', '2026-11-26', ['bondar']);
   });
+  it('за період — день за днем: відсутність рахується лише в свої дні; у назві файлу «від–до»', async () => {
+    repo.inRange.mockResolvedValue([absence({ kind: 'VACATION', startDay: new Date('2026-11-27T00:00:00Z'), endDay: new Date('2026-11-28T00:00:00Z') })]);
+    const days = await svc.attendanceDays(lead, q('2026-11-26', '2026-11-29'));
+    expect(days.map((d) => [d.day, d.rows[0].columns[2].count])).toEqual([
+      ['2026-11-26', 0],
+      ['2026-11-27', 1],
+      ['2026-11-28', 1],
+      ['2026-11-29', 0],
+    ]);
+    expect((await svc.attendance(lead, q('2026-11-26', '2026-11-29'))).name).toBe('Довідка про вихід на роботу 26.11.2026–29.11.2026.xlsx');
+  });
   it('виконавець — 403, сусідній керівник — 403, невідомий підрозділ — 404', async () => {
-    await expect(svc.attendance(bondar, { day: '2026-11-26', unitId: 'analytics', sub: true })).rejects.toMatchObject({ status: 403 });
+    await expect(svc.attendance(bondar, q('2026-11-26'))).rejects.toMatchObject({ status: 403 });
     const neighbour = viewer('tkachenko', 'MANAGER', new Set(['control']), 'control');
-    await expect(svc.attendance(neighbour, { day: '2026-11-26', unitId: 'analytics', sub: true })).rejects.toMatchObject({ status: 403 });
-    await expect(svc.attendance(lead, { day: '2026-11-26', unitId: 'nope', sub: true })).rejects.toMatchObject({ status: 404 });
+    await expect(svc.attendanceDays(neighbour, q('2026-11-26'))).rejects.toMatchObject({ status: 403 });
+    await expect(svc.attendance(lead, q('2026-11-26', '2026-11-26', 'nope'))).rejects.toMatchObject({ status: 404 });
     expect(users.findActiveByUnits).not.toHaveBeenCalled();
   });
 });

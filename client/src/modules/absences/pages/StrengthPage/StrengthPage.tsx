@@ -18,10 +18,12 @@ import { AbsentCard } from '../../components/AbsentCard/AbsentCard';
 import { NewAbsenceForm } from '../../components/AbsenceForm/NewAbsenceForm';
 import { PresentCard } from '../../components/PresentCard/PresentCard';
 import { StrengthCounter } from '../../components/StrengthCounter/StrengthCounter';
+import { AttendancePrint } from '../../components/AttendancePrint/AttendancePrint';
+import { ReportButton } from '../../components/ReportButton/ReportButton';
 import { StrengthPrint } from '../../components/StrengthPrint/StrengthPrint';
 import { UnitSheet } from '../../components/UnitSheet/UnitSheet';
 import { useAbsences } from '../../hooks/useAbsences';
-import { downloadAttendance } from '../../lib/download';
+import { useReportPrint } from '../../hooks/useReportPrint';
 import { readStrength, writeStrength, type StrengthParams } from '../../lib/params';
 import { byUnit, peopleOf, strengthOn, upcomingFor } from '../../lib/strength';
 import css from './StrengthPage.module.css';
@@ -54,6 +56,7 @@ function Strength({ me }: { me: Me }) {
   const [choosing, setChoosing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Absence | null>(null);
+  const report = useReportPrint();
   const set = (next: Partial<StrengthParams>) => {
     const written = writeStrength({ ...params, unitId, ...next }, me, now);
     rememberPlace(me.id, 'strength', written);
@@ -137,22 +140,13 @@ function Strength({ me }: { me: Me }) {
           eyebrow={wc === 'xs' ? undefined : formatLongDate(now)}
           title={t('absences.strength.title')}
           actions={
-            wc === 'xs' || !paper || !unitId ? undefined : (
-              <>
-                <Button variant="outline" icon="download" onClick={() => downloadAttendance(params.day, unitId, params.sub)}>
-                  {t('absences.strength.excel')}
-                </Button>
-                <Button variant="primary" icon="printer" onClick={() => window.print()}>
-                  {t('absences.print.print')}
-                </Button>
-              </>
-            )
+            paper && unitId ? <ReportButton unitId={unitId} unitName={unitName} today={today} load={report.load} print={report.print} /> : undefined
           }
         />
         {(wc === 'sm' || wc === 'lg' || !ready) && bar}
         {body}
       </div>
-      {paper}
+      {report.days ? <AttendancePrint days={report.days} /> : paper}
 
       {choosing && unitId && (
         <UnitSheet vertical={vertical} units={units.data ?? []} unitId={unitId} sub={params.sub} onClose={() => setChoosing(false)}

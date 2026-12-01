@@ -82,6 +82,8 @@
   --r-pill: 999px;
 
   /* типографіка — Montserrat */
+  /* паперові форми встановленого зразка (довідка про вихід на роботу) — як у Word і Excel */
+  --font-form: 'Times New Roman', Times, serif;
   --font: 'Montserrat Variable', 'Montserrat', 'Segoe UI', Roboto, system-ui, sans-serif;
   --fs-label: 0.75rem;
   --fs-small: 0.875rem;

@@ -11,6 +11,10 @@ export const absencesController = {
     const viewer = await viewerOf(req);
     res.json((await svc.list(listAbsencesQuery.parse(req.query))).map((a) => serializeAbsence(a, viewer)));
   },
+  /** Ті самі рядки для друку або PDF у браузері */
+  async attendanceDays(req: Request, res: Response) {
+    res.set('Cache-Control', 'no-store').json({ days: await svc.attendanceDays(await viewerOf(req), attendanceQuery.parse(req.query)) });
+  },
   async attendance(req: Request, res: Response) {
     const { file, name } = await svc.attendance(await viewerOf(req), attendanceQuery.parse(req.query));
     res

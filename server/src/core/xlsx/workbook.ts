@@ -1,7 +1,7 @@
 import { writeZip } from './zip';
 
 /*
- * Один аркуш .xlsx із тим, що потрібно паперовим формам: шрифт, вирівнювання, межі клітинок,
+ * Книга .xlsx з одного чи кількох аркушів із тим, що потрібно паперовим формам: шрифт, вирівнювання, межі клітинок,
  * об'єднання, формули зі збереженим значенням і параметри друку. Стилі збираються з клітинок.
  */
 
@@ -149,9 +149,10 @@ function sheetXml(sh: Sheet, byCell: Map<Cell, number>) {
   );
 }
 
-/** Книга з одним аркушем; формули Excel перераховує під час відкриття */
-export function writeXlsx(sh: Sheet): Buffer {
-  const st = collectStyles(sh.cells);
+/** Книга з аркушів по порядку (шрифт — першого); формули Excel перераховує під час відкриття */
+export function writeXlsx(sheets: Sheet[]): Buffer {
+  const st = collectStyles(sheets.flatMap((sh) => sh.cells));
+  const n = sheets.map((_, i) => i + 1);
   const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const pkg = 'http://schemas.openxmlformats.org/package/2006/relationships';
@@ -160,16 +161,17 @@ export function writeXlsx(sh: Sheet): Buffer {
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      n.map((i) => `<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     'xl/workbook.xml':
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="${esc(sh.name)}" sheetId="1" r:id="rId1"/></sheets>` +
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${sheets.map((sh, i) => `<sheet name="${esc(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>` +
       '<calcPr calcId="191028" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels':
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${pkg}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/>` +
-      `<Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
-    'xl/styles.xml': stylesXml(sh.font, st),
-    'xl/worksheets/sheet1.xml': sheetXml(sh, st.byCell),
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${pkg}">` +
+      n.map((i) => `<Relationship Id="rId${i}" Type="${rel}/worksheet" Target="worksheets/sheet${i}.xml"/>`).join('') +
+      `<Relationship Id="rId${n.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': stylesXml(sheets[0].font, st),
+    ...Object.fromEntries(sheets.map((sh, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh, st.byCell)])),
   });
 }

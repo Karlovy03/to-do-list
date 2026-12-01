@@ -42,12 +42,14 @@ description: Rules for absences (відпустка, лікарняний, сі�
 - Календар отримує відсутності з `GET /calendar` (`kind: 'absence'`), окремого запиту не робить; смуга — `AbsenceBand`, підрахунок над «Днем» — `dayStrength`.
 - Панель дня (`PeriodBar`) і вибір підрозділу (`UnitPicker`) — спільні з календарем; не копіювати.
 
-## Довідка про вихід на роботу в Excel (ADR-0026)
-- Формує сервер: `GET /absences/attendance.xlsx` → `absencesService.attendance`. Рядки — чиста `report/attendance.ts`, розкладка за паперовою формою — `report/attendance.sheet.ts`, запис файлу — `core/xlsx`. Формулювання форми — у `absences/texts/report.yml`.
-- Вивантажує лише `canExportAttendance` (керівник підрозділу за вертикаллю, директор, адмін); виконавець і сусідній керівник → `403`. Зміна — з негативним тестом у `absences.policy.spec.ts` і рядком у `integration/permissions.db.spec.ts`.
+## Довідка про вихід на роботу в Excel і PDF (ADR-0026, ADR-0027)
+- Одна точка входу — іконка таблиці в шапці «В строю» (`ReportButton` → `ReportMenu`); другої кнопки друку в шапці не додавати.
+- Параметри — `from`, `to` (до 31 дня, `MAX_REPORT_DAYS` на сервері й у `lib/report.ts`), `unitId`, `mode` (`total` — один рядок на все дерево, `split` — за прямими підрозділами). Рядки на кожен день рахує `absencesService.attendanceDays`; `.xlsx` і PDF беруть саме їх, щоб цифри не розходились.
+- Excel: `GET /absences/attendance.xlsx` → `absencesService.attendance`, аркуш на кожен день. PDF: `GET /absences/attendance` (ті самі права) → `AttendancePrint`, друк браузером; папір довідки лише на час друку (`useReportPrint`), інакше на папері «Особовий склад». Рядки — чиста `report/attendance.ts`, розкладка за паперовою формою — `report/attendance.sheet.ts`, запис файлу — `core/xlsx`. Формулювання форми — у `absences/texts/report.yml`.
+- Вивантажує лише `canExportAttendance` (керівник підрозділу за вертикаллю, директор, адмін) — для обох адрес; виконавець і сусідній керівник → `403`. Зміна — з негативним тестом у `absences.policy.spec.ts` і рядком у `integration/permissions.db.spec.ts`.
 - Причини й прізвища тут є — так вимагає форма; приміток (країна, дати, причина) система не пише, їх дописують руками.
 - «За штатом» — `Unit.staffCount` лише самого підрозділу; рядок сумує по дереву, не вказано ніде — клітинка порожня.
 
-## Папір «Особовий склад» (ADR-0020)
-- Друкується лише з «В строю» (`StrengthPrint`, `[data-print='only']`); у «Довідку» не вбудовується.
+## Папір «Особовий склад» (ADR-0020, вигляд — Figma 64)
+- Друкується лише з «В строю» (`StrengthPrint`, `[data-print='only']`, Ctrl+P або рядок у вікні довідки); у «Довідку» не вбудовується.
 - **Причина відсутності на папері — ніколи:** ні колонкою, ні в підсумку за видами. Лише підрозділ, людина, посада й «На службі з» (`returnDay`).
