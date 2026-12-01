@@ -13,7 +13,16 @@ interface Props {
   to: string;
 }
 
-const TONE = { VACATION: css.vacation, SICK_LEAVE: css.sick, FAMILY: css.family } as const;
+// догляд за дитиною — різновид відпустки, «інші» — разом із сімейними, як у довідці (ADR-0026)
+const TONE = {
+  VACATION: css.vacation,
+  CHILD_CARE: css.vacation,
+  SICK_LEAVE: css.sick,
+  FAMILY: css.family,
+  OTHER: css.family,
+  BUSINESS_TRIP: css.trip,
+  MOBILIZED: css.mobilized,
+} as const;
 
 /** «В строю 2 з 3 · лікарняний 1 ›» над сіткою «Дня» (Figma 26): коротко, а подробиці — в «В строю» */
 export function StrengthLine({ present, total, byKind, to }: Props) {

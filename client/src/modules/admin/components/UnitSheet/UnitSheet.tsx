@@ -24,6 +24,7 @@ export function UnitSheet({ unit, parentId = null, units, onClose }: Props) {
   const remove = useRemoveUnit();
   const [name, setName] = useState(unit?.name ?? '');
   const [parent, setParent] = useState<string>(unit?.parentId ?? parentId ?? ROOT);
+  const [staff, setStaff] = useState(unit?.staffCount?.toString() ?? '');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const options = useMemo(() => {
     const blocked = unit ? subtree(unit.id, units) : new Set<string>();
@@ -35,14 +36,17 @@ export function UnitSheet({ unit, parentId = null, units, onClose }: Props) {
   const empty = !unit || (unit.users === 0 && unit.children === 0);
   const error = save.error ?? remove.error;
 
-  const submit = () => save.mutate({ id: unit?.id, input: { name: name.trim(), parentId: parent || null } }, { onSuccess: onClose });
+  const staffCount = staff.trim() === '' ? null : Number(staff);
+  const staffOk = staffCount === null || (Number.isInteger(staffCount) && staffCount >= 0);
+
+  const submit = () => save.mutate({ id: unit?.id, input: { name: name.trim(), parentId: parent || null, staffCount } }, { onSuccess: onClose });
 
   return (
     <Sheet
       title={unit ? t('admin.units.edit') : t('admin.units.add')}
       onClose={onClose}
       footer={
-        <Button variant="primary" size="l" block disabled={save.isPending || name.trim().length < 2} onClick={submit}>
+        <Button variant="primary" size="l" block disabled={save.isPending || name.trim().length < 2 || !staffOk} onClick={submit}>
           {t('app.common.save')}
         </Button>
       }
@@ -52,6 +56,9 @@ export function UnitSheet({ unit, parentId = null, units, onClose }: Props) {
       </Field>
       <Field label={t('admin.units.parent')}>
         <Picker searchable label={t('admin.units.parent')} value={parent} options={options} onChange={setParent} />
+      </Field>
+      <Field label={t('admin.units.staff')} hint={t('admin.units.staff_hint')}>
+        <Input inputMode="numeric" value={staff} placeholder={t('admin.units.staff_placeholder')} onChange={(e) => setStaff(e.target.value.replace(/\D/g, ''))} />
       </Field>
       {unit && (
         <div className={css.danger}>

@@ -20,3 +20,9 @@ export interface PolicyAbsence {
 export const canCreateAbsenceFor = (u: PolicyUser, person: PolicyPerson) => u.id === person.id || managesUnits(u, [person.unitId]);
 
 export const canChangeAbsence = (a: PolicyAbsence, u: PolicyUser) => a.createdById === u.id || managesUnits(u, [a.user.unitId]);
+
+/**
+ * Довідка про вихід на роботу (ADR-0026) — з причинами й прізвищами, тож лише тим, хто відповідає за людей
+ * підрозділу: його керівнику за вертикаллю, директору й адміністратору.
+ */
+export const canExportAttendance = (u: PolicyUser, unitId: string) => managesUnits(u, [unitId]);

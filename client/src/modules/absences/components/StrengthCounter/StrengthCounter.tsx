@@ -3,7 +3,16 @@ import { KINDS } from '../../lib/absence';
 import type { Strength } from '../../lib/strength';
 import css from './StrengthCounter.module.css';
 
-const TONE = { VACATION: css.vacation, SICK_LEAVE: css.sick, FAMILY: css.family } as const;
+// догляд за дитиною — різновид відпустки, «інші» — разом із сімейними, як у довідці (ADR-0026)
+const TONE = {
+  VACATION: css.vacation,
+  CHILD_CARE: css.vacation,
+  SICK_LEAVE: css.sick,
+  FAMILY: css.family,
+  OTHER: css.family,
+  BUSINESS_TRIP: css.trip,
+  MOBILIZED: css.mobilized,
+} as const;
 
 /** «В строю / Лічильник» (Figma 89:356): 12 з 15, смуга, за видами. hideZero — на Flip нулі не показуємо (правка власника) */
 export function StrengthCounter({ strength: s, hideZero }: { strength: Strength; hideZero?: boolean }) {

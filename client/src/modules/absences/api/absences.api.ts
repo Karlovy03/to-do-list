@@ -1,4 +1,4 @@
-import { api } from '@/shared/api/client';
+import { api, url } from '@/shared/api/client';
 import type { Absence, AbsenceKind } from '@/shared/api/types';
 
 export interface AbsenceInput {
@@ -21,6 +21,8 @@ export const absencesApi = {
   create: (input: AbsenceInput) => api<Absence>('/absences', { method: 'POST', body: input }),
   update: (id: string, changes: AbsenceChanges) => api<Absence>(`/absences/${id}`, { method: 'PATCH', body: changes }),
   remove: (id: string) => api<void>(`/absences/${id}`, { method: 'DELETE' }),
+  /** Довідка про вихід на роботу (.xlsx) на день і підрозділ; сервер віддає її лише керівникам підрозділу */
+  attendanceUrl: (day: string, unitId: string, sub: boolean) => url('/absences/attendance.xlsx', { day, unitId, sub: sub ? 1 : 0 }),
   /** «Вийшов на службу»: скорочує до вчора або знімає, якщо ще не почалась */
   end: (id: string) => api<Absence | undefined>(`/absences/${id}/end`, { method: 'POST', body: {} }),
 };

@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
+import contentDisposition from 'content-disposition';
 import { param } from '../../core/http-error';
 import { viewerOf } from '../access';
-import { createAbsenceSchema, listAbsencesQuery, updateAbsenceSchema } from './absences.schemas';
+import { attendanceQuery, createAbsenceSchema, listAbsencesQuery, updateAbsenceSchema } from './absences.schemas';
 import { serializeAbsence } from './absences.serializer';
 import { absencesService as svc } from './absences.service';
 
@@ -9,6 +10,16 @@ export const absencesController = {
   async list(req: Request, res: Response) {
     const viewer = await viewerOf(req);
     res.json((await svc.list(listAbsencesQuery.parse(req.query))).map((a) => serializeAbsence(a, viewer)));
+  },
+  async attendance(req: Request, res: Response) {
+    const { file, name } = await svc.attendance(await viewerOf(req), attendanceQuery.parse(req.query));
+    res
+      .set({
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': contentDisposition(name),
+        'Cache-Control': 'no-store',
+      })
+      .send(file);
   },
   async create(req: Request, res: Response) {
     const viewer = await viewerOf(req);

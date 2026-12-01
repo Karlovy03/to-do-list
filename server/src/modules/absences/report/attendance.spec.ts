@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { attendanceRows, type ReportUnit } from './attendance';
+
+// департамент із двома відділами; у самого департаменту — директор
+const units: ReportUnit[] = [
+  { id: 'dept', name: 'Департамент', parentId: null, staffCount: 2 },
+  { id: 'control', name: 'Відділ контролю', parentId: 'dept', staffCount: null },
+  { id: 'analytics', name: 'Відділ аналітики', parentId: 'dept', staffCount: 6 },
+  { id: 'group', name: 'Група звітності', parentId: 'analytics', staffCount: 3 },
+];
+const people = [
+  { id: 'd', fullName: 'Гончаренко Сергій', unitId: 'dept' },
+  { id: 'a1', fullName: 'Чайка Юлія', unitId: 'analytics' },
+  { id: 'a2', fullName: 'Бондар Андрій', unitId: 'analytics' },
+  { id: 'g1', fullName: 'Хижняк Тетяна', unitId: 'group' },
+  { id: 'c1', fullName: 'Шевченко Оксана', unitId: 'control' },
+];
+const dept = units[0];
+
+describe('рядки довідки', () => {
+  it('з підпорядкованими: сам департамент, потім відділи за абеткою, кожен разом зі своїм деревом', () => {
+    const rows = attendanceRows(dept, true, units, people, []);
+    expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([
+      ['Департамент', 2, 1],
+      ['Відділ аналітики', 9, 3],
+      ['Відділ контролю', null, 1],
+    ]);
+  });
+  it('колонки в порядку форми; сімейні й інші — разом у «з інших причин»; прізвища за абеткою', () => {
+    const absences = [
+      { userId: 'a1', kind: 'VACATION' as const },
+      { userId: 'g1', kind: 'VACATION' as const },
+      { userId: 'a2', kind: 'FAMILY' as const },
+      { userId: 'c1', kind: 'BUSINESS_TRIP' as const },
+    ];
+    const [, analytics, control] = attendanceRows(dept, true, units, people, absences);
+    expect(analytics.columns.map((c) => c.count)).toEqual([0, 0, 2, 0, 0, 1]);
+    expect(analytics.columns[2].names).toEqual(['Хижняк Тетяна', 'Чайка Юлія']);
+    expect(analytics.columns[5].names).toEqual(['Бондар Андрій']);
+    expect(control.columns[0]).toEqual({ count: 1, names: ['Шевченко Оксана'] });
+  });
+  it('без підпорядкованих — один рядок лише з людьми самого підрозділу', () => {
+    const rows = attendanceRows(units[2], false, units, people, []);
+    expect(rows.map((r) => [r.unitName, r.staff, r.listed])).toEqual([['Відділ аналітики', 6, 2]]);
+  });
+  it('департамент без власних людей і штату окремим рядком не йде', () => {
+    const empty = { ...dept, staffCount: null };
+    const rows = attendanceRows(empty, true, [empty, ...units.slice(1)], people.filter((p) => p.unitId !== 'dept'), []);
+    expect(rows.map((r) => r.unitName)).toEqual(['Відділ аналітики', 'Відділ контролю']);
+  });
+});

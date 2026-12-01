@@ -30,6 +30,8 @@ export interface Unit {
   id: string;
   name: string;
   parentId: string | null;
+  /** штатна чисельність самого підрозділу, без підпорядкованих; null — не вказано */
+  staffCount: number | null;
   /** скільки людей і дочірніх підрозділів (для заборони видалення непорожнього) */
   users: number;
   children: number;
@@ -170,7 +172,7 @@ export interface AppEvent {
 }
 
 /** Вид відсутності (ADR-0019) */
-export type AbsenceKind = 'VACATION' | 'SICK_LEAVE' | 'FAMILY';
+export type AbsenceKind = 'VACATION' | 'SICK_LEAVE' | 'FAMILY' | 'BUSINESS_TRIP' | 'CHILD_CARE' | 'MOBILIZED' | 'OTHER';
 
 /** Відсутність: цілі дні за Києвом «РРРР-ММ-ДД», кінець включно; вид бачать усі */
 export interface Absence {

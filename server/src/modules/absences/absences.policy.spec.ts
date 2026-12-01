@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PolicyUser } from '../access';
-import { canChangeAbsence, canCreateAbsenceFor } from './absences.policy';
+import { canChangeAbsence, canCreateAbsenceFor, canExportAttendance } from './absences.policy';
 
 // вертикаль керівника відділу аналітики — він сам; сусідній відділ — контроль
 const member: PolicyUser = { id: 'bondar', role: 'MEMBER', scope: new Set() };
@@ -32,5 +32,17 @@ describe('хто змінює чи знімає', () => {
     expect(canChangeAbsence(bySelf, lead)).toBe(true);
     expect(canChangeAbsence(byLead, neighbour)).toBe(false);
     expect(canChangeAbsence(byLead, director)).toBe(true);
+  });
+});
+
+describe('хто вивантажує довідку про вихід на роботу', () => {
+  it('керівник за вертикаллю, директор, адміністратор', () => {
+    expect(canExportAttendance(lead, 'analytics')).toBe(true);
+    expect(canExportAttendance(director, 'control')).toBe(true);
+    expect(canExportAttendance({ id: 'admin', role: 'ADMIN', scope: 'all' }, 'control')).toBe(true);
+  });
+  it('виконавець — ні, навіть свого підрозділу; сусідній керівник — ні', () => {
+    expect(canExportAttendance(member, 'analytics')).toBe(false);
+    expect(canExportAttendance(neighbour, 'analytics')).toBe(false);
   });
 });

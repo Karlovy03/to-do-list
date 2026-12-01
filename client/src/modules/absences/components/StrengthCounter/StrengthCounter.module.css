@@ -62,3 +62,12 @@
   background: var(--blue-soft);
   color: var(--blue-ink);
 }
+
+.trip {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+.mobilized {
+  background: var(--surface-sunken);
+  color: var(--navy-ink);
+}

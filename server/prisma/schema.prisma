@@ -74,6 +74,11 @@ enum AbsenceKind {
   VACATION
   SICK_LEAVE
   FAMILY
+  // ADR-0026: колонки довідки про вихід на роботу
+  BUSINESS_TRIP
+  CHILD_CARE
+  MOBILIZED
+  OTHER
 }
 
 // Стан заходу зберігається лише такий; «триває» і «минув» рахуються з часу (ADR-0016)
@@ -146,14 +151,16 @@ model User {
 
 // Структура: підрозділ і підрозділи, що входять у нього (будь-яка глибина)
 model Unit {
-  id        String     @id @default(cuid())
-  name      String
-  parentId  String?
-  parent    Unit?      @relation("UnitTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children  Unit[]     @relation("UnitTree")
-  users     User[]
-  templates Template[]
-  createdAt DateTime   @default(now())
+  id         String     @id @default(cuid())
+  name       String
+  parentId   String?
+  // штатна чисельність лише цього підрозділу, без підпорядкованих; null — не вказано (ADR-0026)
+  staffCount Int?
+  parent     Unit?      @relation("UnitTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children   Unit[]     @relation("UnitTree")
+  users      User[]
+  templates  Template[]
+  createdAt  DateTime   @default(now())
 
   @@index([parentId])
 }
