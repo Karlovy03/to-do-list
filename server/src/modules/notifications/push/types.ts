@@ -9,6 +9,8 @@ export interface PushPayload {
   urgent?: boolean;
   /** підписи кнопок — з YAML на сервері, service worker текстів не містить */
   actions?: { open: string; snooze?: string };
+  /** щоденна відмітка (ADR-0031): кнопки «Я на роботі» / «Запізнююсь» і підтвердження, яке показує service worker */
+  checkin?: { atWork: string; late: string; doneAtWork: string; doneLate: string; doneBody: string };
 }
 
 /** Результат надсилання на один токен/підписку */

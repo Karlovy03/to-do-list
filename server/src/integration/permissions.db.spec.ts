@@ -160,4 +160,28 @@ describe.skipIf(!run)('права на реальній базі (ADR-0012)', ()
     expect(res.headers.get('content-type')).toContain('spreadsheetml');
     expect(Buffer.from(await res.arrayBuffer()).subarray(0, 2).toString()).toBe('PK');
   });
+
+  it('щоденна відмітка (ADR-0031): своя — лише собі; чужі бачить і виправляє лише керівник вертикалі; робочі дні — адміністратор', async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    expect(await call('execA', 'PUT', '/checkins/me', { status: 'LATE', note: 'транспорт' })).toBe(200);
+    expect(await call('execA', 'GET', '/checkins/me')).toBe(200);
+    // переглянути відмітки підрозділу
+    expect(await call('execA', 'GET', `/checkins?day=${day}&unitId=${ids.unitA}`)).toBe(403);
+    expect(await call('headB', 'GET', `/checkins?day=${day}&unitId=${ids.unitA}`)).toBe(403);
+    expect(await call('director', 'GET', `/checkins?day=${day}&unitId=missing`)).toBe(404);
+    for (const who of ['headA', 'chief', 'director']) expect(await call(who, 'GET', `/checkins?day=${day}&unitId=${ids.unitA}`)).toBe(200);
+    // виправити чужу відмітку
+    const fix = { status: 'AT_WORK', note: '' };
+    expect(await call('execB', 'PUT', `/checkins/${ids.execA}/${day}`, fix)).toBe(403);
+    expect(await call('execA', 'PUT', `/checkins/${ids.execA}/${day}`, fix)).toBe(403);
+    expect(await call('headB', 'PUT', `/checkins/${ids.execA}/${day}`, fix)).toBe(403);
+    expect(await call('headA', 'PUT', `/checkins/${ids.execA}/9999-12-31`, fix)).toBe(400);
+    expect(await call('headA', 'PUT', `/checkins/${ids.execA}/${day}`, fix)).toBe(200);
+    const audit = await prisma.auditEntry.findFirst({ where: { action: 'checkin', targetId: ids.execA } });
+    expect(audit?.actorId).toBe(ids.headA);
+    // робочі дні: читають усі, змінює лише адміністратор
+    expect(await call('execA', 'GET', '/checkins/workdays')).toBe(200);
+    expect(await call('director', 'PUT', '/checkins/workdays', { on: [], off: [] })).toBe(403);
+    expect(await call('headA', 'PUT', '/checkins/workdays', { on: [], off: [] })).toBe(403);
+  });
 });

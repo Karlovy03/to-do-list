@@ -5,6 +5,7 @@ import { getSettings } from '../../settings';
 import { deferredPushRepository } from '../feed.repository';
 import { eventSubject, notify, pushPayload, taskSubject } from '../notify.service';
 import { pushToUser } from '../push/dispatcher';
+import { decideCheckIns, sendCheckIns } from './checkin-runner';
 import { deferredBody, planDeferred } from './deferred';
 import { planEventReminders, type EventReminder, type PlanEvent } from './event-plan';
 import { planReminders, type PlanUser, type Reminder } from './plan';
@@ -34,7 +35,8 @@ async function decide(now: Date) {
 
     const eventPlan = planEventReminders(now, settings, upcoming as PlanEvent[], absent);
     if (eventPlan.length) await repo.markEventReminded(eventPlan.flatMap((r) => r.userIds.map((userId) => ({ eventId: r.event.id, userId }))), now);
-    if (!tasks.length) return { plan: [] as Reminder[], tasks, deferred: deferred.send, eventPlan };
+    const checkIns = await decideCheckIns(now);
+    if (!tasks.length) return { plan: [] as Reminder[], tasks, deferred: deferred.send, eventPlan, checkIns };
 
     const taskIds = tasks.map((t) => t.id);
     const userIds = [...new Set(tasks.flatMap((t) => [t.authorId, t.controllerUserId, t.controlSetById, ...t.assignees.map((a) => a.userId)]))]
@@ -52,7 +54,7 @@ async function decide(now: Date) {
     });
     // спершу журнал — збій push не повинен давати повторів щохвилини
     if (plan.length) await repo.markSent(plan.flatMap((r) => r.logKeys.map((key) => ({ taskId: r.taskId, userId: r.userId, key }))), now);
-    return { plan, tasks, deferred: deferred.send, eventPlan };
+    return { plan, tasks, deferred: deferred.send, eventPlan, checkIns };
   });
 }
 
@@ -82,12 +84,13 @@ export async function runRemindersOnce(now = new Date()): Promise<number> {
   if (!result) return 0;
   await send(result.plan, result.tasks, now);
   await sendEventReminders(result.eventPlan, now);
+  if (result.checkIns) await sendCheckIns(result.checkIns).catch((err) => console.error('[reminders] checkin', err));
   await Promise.all(
     result.deferred.map((r) =>
       pushToUser(r.userId, pushPayload(r.kind, r.task ? taskSubject(r.task) : eventSubject(r.event!.id), r.title, deferredBody(r))).catch((err) => console.error('[reminders] deferred push', err)),
     ),
   );
-  return result.plan.length + result.deferred.length + result.eventPlan.length;
+  return result.plan.length + result.deferred.length + result.eventPlan.length + (result.checkIns?.remind.length ?? 0);
 }
 
 const DAY = 24 * 3600_000;

@@ -8,6 +8,8 @@ vi.mock('./absences.repository', () => ({ absencesRepository: repo }));
 vi.mock('../users', () => ({ usersRepository: users }));
 vi.mock('../units', async (orig) => ({ ...(await orig<typeof import('../units')>()), unitsRepository: units }));
 vi.mock('../../core/prisma', async (orig) => ({ ...(await orig<typeof import('../../core/prisma')>()), transaction: (fn: (db: object) => unknown) => fn({}) }));
+const marks = vi.hoisted(() => ({ inRange: vi.fn() }));
+vi.mock('./checkins/checkins.repository', () => ({ checkInsRepository: marks }));
 vi.mock('./absences.audit', () => ({ absenceAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn(), exported: vi.fn() } }));
 
 const { absencesService: svc } = await import('./absences.service');
@@ -71,6 +73,7 @@ describe('довідка про вихід на роботу', () => {
     units.list.mockResolvedValue([dept]);
     users.findActiveByUnits.mockResolvedValue([{ id: 'bondar', fullName: 'Бондар Андрій', unitId: 'analytics' }]);
     repo.inRange.mockResolvedValue([]);
+    marks.inRange.mockResolvedValue([]);
   });
   const q = (from: string, to = from, unitId = 'analytics') => ({ from, to, unitId, mode: 'total' as const });
   it('керівник підрозділу отримує .xlsx з датою в імені; відсутності — лише цього дня', async () => {
@@ -89,6 +92,12 @@ describe('довідка про вихід на роботу', () => {
       ['2026-11-29', 0],
     ]);
     expect((await svc.attendance(lead, q('2026-11-26', '2026-11-29'))).name).toBe('Довідка про вихід на роботу 26.11.2026–29.11.2026.xlsx');
+  });
+  it('«запізнююсь» дня — у «з інших причин» з причиною в дужках; інших днів не чіпає', async () => {
+    const late = (day: string, note: string) => ({ userId: 'bondar', day: new Date(`${day}T00:00:00Z`), status: 'LATE', note, user: { fullName: 'Бондар Андрій' } });
+    marks.inRange.mockResolvedValue([late('2026-11-26', 'транспорт'), late('2026-11-27', '')]);
+    const days = await svc.attendanceDays(lead, q('2026-11-26', '2026-11-28'));
+    expect(days.map((d) => d.rows[0].columns[5].names)).toEqual([['Бондар Андрій (запізнення: транспорт)'], ['Бондар Андрій (запізнення)'], []]);
   });
   it('виконавець — 403, сусідній керівник — 403, невідомий підрозділ — 404', async () => {
     await expect(svc.attendance(bondar, q('2026-11-26'))).rejects.toMatchObject({ status: 403 });

@@ -24,7 +24,9 @@ describe('тривалість «залишилось»', () => {
 
 describe('київський час', () => {
   it('враховує зимовий час (UTC+2) і вихідні', () => {
-    expect(kyivParts(new Date('2026-11-25T08:00:00Z'))).toEqual({ hour: 10, weekend: false });
+    expect(kyivParts(new Date('2026-11-25T08:00:00Z'))).toEqual({ hour: 10, minuteOfDay: 600, weekend: false });
+    // 06:55 UTC узимку — 08:55 за Києвом
+    expect(kyivParts(new Date('2026-12-02T06:55:00Z')).minuteOfDay).toBe(8 * 60 + 55);
     expect(kyivParts(new Date('2026-11-28T08:00:00Z')).weekend).toBe(true);
   });
   it('тихі години з переходом через північ', () => {

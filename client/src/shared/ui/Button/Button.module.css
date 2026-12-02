@@ -9,6 +9,10 @@
   white-space: nowrap;
   transition: transform var(--t-spring), filter var(--t-fast), background var(--t-fast);
 }
+/* у вузькій кнопці стискається текст, а не іконка */
+.btn > svg {
+  flex: none;
+}
 .btn:active:not(:disabled) {
   transform: scale(0.97);
 }

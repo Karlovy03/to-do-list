@@ -54,4 +54,13 @@ describe('рядки довідки', () => {
     const rows = attendanceRows(empty, 'split', [empty, ...units.slice(1)], people.filter((p) => p.unitId !== 'dept'), []);
     expect(rows.map((r) => r.unitName)).toEqual(['Відділ аналітики', 'Відділ контролю']);
   });
+  it('запізнення — у «з інших причин» з приміткою і рахується відсутнім на 09:00', () => {
+    const late = [{ userId: 'a2', label: 'Бондар Андрій (запізнення: транспорт)' }];
+    const [row] = attendanceRows(dept, 'total', units, people, [{ userId: 'a1', kind: 'FAMILY' as const }], late);
+    expect(row.columns[5]).toEqual({ count: 2, names: ['Бондар Андрій (запізнення: транспорт)', 'Чайка Юлія'] });
+  });
+  it('відсутність важливіша за відмітку «запізнююсь»', () => {
+    const [row] = attendanceRows(dept, 'total', units, people, [{ userId: 'a2', kind: 'SICK_LEAVE' as const }], [{ userId: 'a2', label: 'Бондар Андрій (запізнення)' }]);
+    expect(row.columns.map((c) => c.count)).toEqual([0, 1, 0, 0, 0, 0]);
+  });
 });

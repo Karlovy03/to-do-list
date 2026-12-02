@@ -11,6 +11,10 @@ export type AuditAction =
   | 'start' | 'done' | 'done_part' | 'return' | 'close_early' | 'cancel' | 'reopen' | 'progress' | 'control_on' | 'control_change' | 'control_off'
   // відсутність закінчена днем раніше («вийшов на службу»)
   | 'end'
+  // щоденна відмітка, виправлена керівником (ADR-0031)
+  | 'checkin'
+  // винятки робочих днів для відмітки
+  | 'workdays'
   // вивантаження: файл шаблону, довідки
   | 'download'
   // відновлення бази з резервної копії (ADR-0030)

@@ -1,5 +1,5 @@
 import type { QueryKey } from '@tanstack/react-query';
-import { absenceKeys } from '@/modules/absences';
+import { absenceKeys, checkInKeys } from '@/modules/absences';
 import { calendarKeys } from '@/modules/calendar';
 import { eventKeys } from '@/modules/events';
 import { notificationKeys } from '@/modules/notifications';
@@ -7,7 +7,7 @@ import { taskKeys } from '@/modules/tasks';
 import { templateKeys } from '@/modules/templates';
 import { monitoringKeys } from '@/modules/monitoring';
 
-export type LiveTopic = 'task' | 'event' | 'absence' | 'template' | 'presence' | 'feed';
+export type LiveTopic = 'task' | 'event' | 'absence' | 'checkin' | 'template' | 'presence' | 'feed';
 export interface LiveSignal {
   t: LiveTopic;
   id?: string;
@@ -21,7 +21,10 @@ export function keysFor(s: LiveSignal): QueryKey[] {
     case 'event':
       return [eventKeys.all, calendarKeys.all];
     case 'absence':
-      return [absenceKeys.all, calendarKeys.all];
+      // відсутність знімає картку «Сьогодні» й людину з «Відміток» (ADR-0031)
+      return [absenceKeys.all, calendarKeys.all, checkInKeys.all];
+    case 'checkin':
+      return [checkInKeys.all];
     case 'template':
       return [templateKeys.all];
     case 'presence':
@@ -32,7 +35,7 @@ export function keysFor(s: LiveSignal): QueryKey[] {
   }
 }
 
-const TOPICS: readonly string[] = ['task', 'event', 'absence', 'template', 'presence', 'feed'];
+const TOPICS: readonly string[] = ['task', 'event', 'absence', 'checkin', 'template', 'presence', 'feed'];
 
 /** Дані потоку — з мережі: невідоме чи зіпсоване ігнорується */
 export function readSignal(data: string): LiveSignal | null {

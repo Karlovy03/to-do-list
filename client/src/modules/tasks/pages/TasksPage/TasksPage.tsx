@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { TodayCard } from '@/modules/absences';
 import { useSession } from '@/modules/auth';
 import { errorText } from '@/shared/api/errors';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
@@ -54,7 +55,7 @@ export function TasksPage({ scope }: { scope: Scope }) {
       wide={wide}
       list={
         <>
-          <TasksHeader scope={scope} role={me.role} summary={summary.data} tasks={tasks} />
+          <TasksHeader scope={scope} role={me.role} summary={summary.data} tasks={tasks} today={scope === 'mine' ? <TodayCard me={me} /> : undefined} />
           {list}
         </>
       }

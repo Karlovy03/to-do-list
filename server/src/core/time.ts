@@ -2,16 +2,19 @@ import { tx } from './texts';
 
 const TZ = 'Europe/Kyiv';
 
-const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false, weekday: 'short' });
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false, weekday: 'short' });
 
-export function kyivParts(d: Date): { hour: number; weekend: boolean } {
+/** Година, хвилина від початку доби й вихідний — за Києвом */
+export function kyivParts(d: Date): { hour: number; minuteOfDay: number; weekend: boolean } {
   let hour = 0;
+  let minute = 0;
   let weekday = '';
   for (const p of fmt.formatToParts(d)) {
     if (p.type === 'hour') hour = Number(p.value) % 24;
+    if (p.type === 'minute') minute = Number(p.value);
     if (p.type === 'weekday') weekday = p.value;
   }
-  return { hour, weekend: weekday === 'Sat' || weekday === 'Sun' };
+  return { hour, minuteOfDay: hour * 60 + minute, weekend: weekday === 'Sat' || weekday === 'Sun' };
 }
 
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });

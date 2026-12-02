@@ -22,11 +22,14 @@ interface Props {
   withTitle: boolean;
   onPdf: (q: AttendanceQuery) => Promise<void>;
   onPersonnel: () => void;
+  /** хто не відмітився в обраний на «В строю» день (ADR-0031): у довідці вони будуть «на робочому місці» */
+  unmarked?: { day: string; names: string[] };
+  onFix: () => void;
 }
 
 
 /** «Довідка про вихід на роботу» (Figma 61–63): період, загальна чи за підрозділами, Excel або PDF */
-export function ReportMenu({ unitId, unitName, today, withTitle, onPdf, onPersonnel }: Props) {
+export function ReportMenu({ unitId, unitName, today, withTitle, onPdf, onPersonnel, unmarked, onFix }: Props) {
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [mode, setMode] = useState<Mode>('total');
@@ -35,6 +38,7 @@ export function ReportMenu({ unitId, unitName, today, withTitle, onPdf, onPerson
   const n = spanDays(from, to);
   const tooLong = n > MAX_REPORT_DAYS;
   const q: AttendanceQuery = { from, to, unitId, mode };
+  const warn = unmarked && unmarked.names.length > 0 && from <= unmarked.day && unmarked.day <= to ? unmarked.names : null;
   const pickFrom = (day: string) => {
     setFrom(day);
     if (to < day) setTo(day);
@@ -89,6 +93,16 @@ export function ReportMenu({ unitId, unitName, today, withTitle, onPdf, onPerson
         <p className={css.hint}>{t(`absences.report.${mode}_hint`)}</p>
       </div>
 
+      {warn && (
+        <div className={css.warn} role="status">
+          <b className={css.warnTitle}>
+            <Icon name="alert" size={18} />
+            {t('absences.report.unmarked', { n: warn.length })}
+          </b>
+          <p>{t('absences.report.unmarked_body', { names: warn.join(', ') })}</p>
+          <button type="button" className={css.warnLink} onClick={onFix}>{t('absences.report.unmarked_fix')}</button>
+        </div>
+      )}
       {error && <FormError>{error}</FormError>}
       <div className={css.actions}>
         <Button variant="primary" size="l" icon="excel" disabled={tooLong} onClick={() => downloadAttendance(q)}>

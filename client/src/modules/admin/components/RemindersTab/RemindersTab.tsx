@@ -7,6 +7,7 @@ import { Button, Card, ErrorState, Field, Loading, Picker, Switch } from '@/shar
 import { useSaveSettings } from '../../hooks/useAdmin';
 import { CONTROL_INTERVALS, DEADLINE_OFFSETS, EVENT_REMINDERS, OVERDUE_REPEATS } from '../../lib/options';
 import { OptionChips } from '../OptionChips/OptionChips';
+import { WorkdaysCard } from '../WorkdaysCard/WorkdaysCard';
 import css from './RemindersTab.module.css';
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, h) => ({ value: h, label: `${String(h).padStart(2, '0')}:00` }));
@@ -50,6 +51,7 @@ function RemindersForm({ initial }: { initial: ReminderSettings }) {
           <Switch checked={v.defaultMuteWeekends} label={t('admin.reminders.weekends')} onChange={(x) => set({ defaultMuteWeekends: x })} />
           <p className={css.hint}>{t('admin.reminders.defaults_hint')}</p>
         </Card>
+        <WorkdaysCard />
       </div>
       <Button variant="primary" size="l" icon="check" className={css.save} disabled={save.isPending} onClick={() => save.mutate(v)}>
         {t('app.common.save')}
