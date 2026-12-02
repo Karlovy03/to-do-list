@@ -12,9 +12,13 @@ printf 'All current data will be replaced by %s. Type YES to continue: ' "$file"
 read -r answer
 [ "$answer" = "YES" ] || { echo "cancelled"; exit 1; }
 docker compose stop app
-gzip -dc "$file" | docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kontrol kontrol
+# before the dump: the action journal is set aside (it outlives a restore, ADR-0030) and the schema is dropped —
+# --clean in the dump removes only the objects the copy itself has, so tables of newer migrations would survive
+prelude="$(docker compose run --rm -T app node dist/modules/backups/cli.js restore-prelude)"
+{ printf '%s\n' "$prelude"; gzip -dc "$file"; } | docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kontrol kontrol
 # the copy may be older than the code: catch the schema up, exactly as a deploy does
 docker compose run --rm app npx prisma migrate deploy
+docker compose run --rm app node dist/modules/backups/cli.js merge-journal
 docker compose start app
 # files go in through the app container, so they belong to its user (node), as uploads do
 if [ -d backups/files ] && [ -n "$(ls -A backups/files)" ]; then

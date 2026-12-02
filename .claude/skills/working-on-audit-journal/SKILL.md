@@ -22,6 +22,7 @@ description: Rules for the admin-only «Журнал дій» (audit log) of «�
 - `AuditEntry` лише доповнюється: тригер `audit_entry_append_only` (міграція `*_audit_journal`) відхиляє `UPDATE`, `DELETE`, `TRUNCATE`. Код не пише `auditEntry.update/delete/upsert`.
   Перевірка (має бути порожньо): `grep -rn "auditEntry\.\(update\|delete\|upsert\)" server/src --include=*.ts | grep -v spec`
   Контроль: та сама команда з `--include=*.spec.ts` замість `grep -v spec` — знаходить наскрізний тест незмінності.
+- Відновлення бази з копії журнал не стирає (ADR-0030): перед дампом записи відкладаються в схему `kontrol_keep` (`backups.repository.ts`), після міграцій повертаються ті, яких немає в копії, а саме відновлення пишеться як `BACKUPS` / `restore`. Нова колонка `AuditEntry` — це й нова колонка в `KEEP_JOURNAL` та `MERGE_JOURNAL`.
 - Термін зберігання — безстроково (ADR-0029). Чистка старих записів — лише новим ADR разом зі зміною тригера.
 
 ## Хто бачить
