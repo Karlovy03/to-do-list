@@ -46,8 +46,12 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: server/package-lock.json
-      # pg_dump і psql тієї ж версії, що й база: наскрізний тест резервних копій (ADR-0028)
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      # pg_dump і psql 16, як і база: наскрізний тест резервних копій (ADR-0028); у різних образах Ubuntu — різні версії, тому репозиторій PGDG
+      - run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-16
+          pg_dump --version
       - run: npm ci
       - run: npx prisma generate
       - run: npx tsc --noEmit -p .
