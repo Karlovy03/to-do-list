@@ -1,6 +1,7 @@
 import { config } from '../../core/config';
 import { badRequest, forbidden, HttpError, notFound } from '../../core/http-error';
-import { isUniqueViolation } from '../../core/prisma';
+import { isUniqueViolation, transaction } from '../../core/prisma';
+import { templateAudit } from './templates.audit';
 import type { Viewer } from '../access';
 import { announce } from '../live';
 import { checkFile } from './check';
@@ -85,10 +86,14 @@ export const templatesService = {
     const description = fields.description ?? null;
     const key = await storage.commit(file.path);
     try {
-      const created = await repo.create({
-        name, description, ext: a.ext, size: file.size, sha256: a.sha256, storageKey: key,
-        content: a.content, textStatus: a.textStatus, searchText: searchTextOf(name, description, a.content),
-        unitId: viewer.unitId, uploadedById: viewer.id,
+      const created = await transaction(async (db) => {
+        const c = await repo.create({
+          name, description, ext: a.ext, size: file.size, sha256: a.sha256, storageKey: key,
+          content: a.content, textStatus: a.textStatus, searchText: searchTextOf(name, description, a.content),
+          unitId: viewer.unitId, uploadedById: viewer.id,
+        }, db);
+        await templateAudit.created(viewer, c, db);
+        return c;
       });
       announceTemplate(created.id);
       return created;
@@ -104,7 +109,12 @@ export const templatesService = {
     const t = await loadChangeable(viewer, id);
     const name = input.name ?? t.name;
     const description = input.description === undefined ? t.description : input.description;
-    const updated = await repo.update(id, { name, description, searchText: searchTextOf(name, description, await repo.contentOf(id)) });
+    const searchText = searchTextOf(name, description, await repo.contentOf(id));
+    const updated = await transaction(async (db) => {
+      const u = await repo.update(id, { name, description, searchText }, db);
+      await templateAudit.changed(viewer, t, u, db);
+      return u;
+    });
     announceTemplate(id);
     return updated;
   },
@@ -117,9 +127,13 @@ export const templatesService = {
     const key = await storage.commit(file.path);
     let updated: TemplateRow;
     try {
-      updated = await repo.update(id, {
-        ext: a.ext, size: file.size, sha256: a.sha256, storageKey: key, content: a.content, textStatus: a.textStatus,
-        searchText: searchTextOf(t.name, t.description, a.content),
+      updated = await transaction(async (db) => {
+        const u = await repo.update(id, {
+          ext: a.ext, size: file.size, sha256: a.sha256, storageKey: key, content: a.content, textStatus: a.textStatus,
+          searchText: searchTextOf(t.name, t.description, a.content),
+        }, db);
+        await templateAudit.changed(viewer, t, u, db);
+        return u;
       });
     } catch (err) {
       await storage.remove(key);
@@ -133,15 +147,19 @@ export const templatesService = {
 
   async remove(viewer: Viewer, id: string) {
     const t = await loadChangeable(viewer, id);
-    await repo.remove(id);
+    await transaction(async (db) => {
+      await templateAudit.removed(viewer, t, db);
+      await repo.remove(id, db);
+    });
     await storage.remove(t.storageKey);
     announceTemplate(id);
   },
 
-  /** Що віддати на скачування; бачать усі, хто увійшов */
-  async file(id: string) {
+  /** Що віддати на скачування; бачать усі, хто увійшов. Кожне скачування — у журнал дій (ADR-0028) */
+  async file(viewer: Viewer, id: string) {
     const t = await repo.findById(id);
     if (!t || !isExt(t.ext) || !(await storage.exists(t.storageKey))) throw notFound();
+    await templateAudit.downloaded(viewer, t);
     return { path: storage.pathOf(t.storageKey), name: downloadName(t), ext: t.ext };
   },
 };

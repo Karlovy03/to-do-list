@@ -12,6 +12,8 @@ import type { AttendanceQuery, CreateAbsenceInput, ListAbsencesQuery, UpdateAbse
 import { attendanceRows } from './report/attendance';
 import { attendanceSheet, dottedDay } from './report/attendance.sheet';
 import { announce } from '../live';
+import { transaction } from '../../core/prisma';
+import { absenceAudit } from './absences.audit';
 
 /** Відсутності бачать усі (ADR-0019) — сигнал теж усім (ADR-0021) */
 const announceAbsence = (id: string) => announce({ t: 'absence', id }, () => true);
@@ -33,6 +35,12 @@ function checkDays(kind: AbsenceKind, start: string, end: string, today: string,
   if (startChanged && daysBetween(start, today) > MAX_BACK_DAYS) throw badRequest('absence_too_old');
 }
 
+/** Що саме вивантажено: підрозділ — назвою на момент вивантаження */
+async function reportInfo(q: AttendanceQuery) {
+  const unit = await unitsRepository.findById(q.unitId);
+  return { unit: unit?.name ?? '', from: q.from, to: q.to, mode: q.mode };
+}
+
 async function loadChangeable(viewer: Viewer, id: string) {
   const a = await repo.findById(id);
   if (!a) throw notFound();
@@ -50,7 +58,11 @@ export const absencesService = {
     if (!canCreateAbsenceFor(viewer, person)) throw forbidden('absence_not_allowed');
     checkDays(input.kind, input.startDay, input.endDay, kyivDay(now), true);
     if (await repo.overlapping(person.id, input.startDay, input.endDay)) throw conflict('absence_overlap');
-    const created = await repo.create({ userId: person.id, kind: input.kind, startDay: input.startDay, endDay: input.endDay, createdById: viewer.id });
+    const created = await transaction(async (db) => {
+      const a = await repo.create({ userId: person.id, kind: input.kind, startDay: input.startDay, endDay: input.endDay, createdById: viewer.id }, db);
+      await absenceAudit.created(viewer, a, db);
+      return a;
+    });
     announceAbsence(created.id);
     return created;
   },
@@ -61,7 +73,11 @@ export const absencesService = {
     const end = input.endDay ?? dayKey(a.endDay);
     checkDays(input.kind ?? a.kind, start, end, kyivDay(now), input.startDay !== undefined && input.startDay !== dayKey(a.startDay));
     if (await repo.overlapping(a.userId, start, end, a.id)) throw conflict('absence_overlap');
-    const updated = await repo.update(id, input);
+    const updated = await transaction(async (db) => {
+      const u = await repo.update(id, input, db);
+      await absenceAudit.changed(viewer, 'update', a, u, db);
+      return u;
+    });
     announceAbsence(id);
     return updated;
   },
@@ -81,16 +97,27 @@ export const absencesService = {
     });
   },
 
+  /** Довідку для друку чи PDF теж вивантажено — у журнал дій (ADR-0028) */
+  async attendancePrint(viewer: Viewer, q: AttendanceQuery) {
+    const days = await absencesService.attendanceDays(viewer, q);
+    await absenceAudit.exported(viewer, 'print', await reportInfo(q));
+    return days;
+  },
+
   /** Той самий звіт файлом .xlsx — аркуш на кожен день */
   async attendance(viewer: Viewer, q: AttendanceQuery) {
     const days = await absencesService.attendanceDays(viewer, q);
+    await absenceAudit.exported(viewer, 'xlsx', await reportInfo(q));
     const date = q.from === q.to ? dottedDay(q.from) : `${dottedDay(q.from)}–${dottedDay(q.to)}`;
     return { file: writeXlsx(days.map((d) => attendanceSheet(d.rows, d.day))), name: tx('absences.report.file', { date }) };
   },
 
   async remove(viewer: Viewer, id: string) {
-    await loadChangeable(viewer, id);
-    await repo.remove(id);
+    const a = await loadChangeable(viewer, id);
+    await transaction(async (db) => {
+      await absenceAudit.removed(viewer, a, db);
+      await repo.remove(id, db);
+    });
     announceAbsence(id);
   },
 
@@ -103,11 +130,18 @@ export const absencesService = {
     const today = kyivDay(now);
     if (dayKey(a.endDay) < today) throw conflict('absence_already_over');
     if (dayKey(a.startDay) >= today) {
-      await repo.remove(id);
+      await transaction(async (db) => {
+        await absenceAudit.removed(viewer, a, db);
+        await repo.remove(id, db);
+      });
       announceAbsence(id);
       return null;
     }
-    const ended = await repo.update(id, { endDay: addDays(today, -1) });
+    const ended = await transaction(async (db) => {
+      const u = await repo.update(id, { endDay: addDays(today, -1) }, db);
+      await absenceAudit.changed(viewer, 'end', a, u, db);
+      return u;
+    });
     announceAbsence(id);
     return ended;
   },

@@ -3,10 +3,12 @@ import type { Viewer } from '../access';
 
 const repo = vi.hoisted(() => ({ findById: vi.fn(), overlapping: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), inRange: vi.fn() }));
 const users = vi.hoisted(() => ({ findById: vi.fn(), findActiveByUnits: vi.fn() }));
-const units = vi.hoisted(() => ({ list: vi.fn() }));
+const units = vi.hoisted(() => ({ list: vi.fn(), findById: vi.fn() }));
 vi.mock('./absences.repository', () => ({ absencesRepository: repo }));
 vi.mock('../users', () => ({ usersRepository: users }));
 vi.mock('../units', async (orig) => ({ ...(await orig<typeof import('../units')>()), unitsRepository: units }));
+vi.mock('../../core/prisma', async (orig) => ({ ...(await orig<typeof import('../../core/prisma')>()), transaction: (fn: (db: object) => unknown) => fn({}) }));
+vi.mock('./absences.audit', () => ({ absenceAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn(), exported: vi.fn() } }));
 
 const { absencesService: svc } = await import('./absences.service');
 
@@ -31,7 +33,7 @@ beforeEach(() => {
 describe('заведення', () => {
   it('собі: лікарняний на 3 дні з сьогодні', async () => {
     await svc.create(bondar, { kind: 'SICK_LEAVE', startDay: '2026-11-26', endDay: '2026-11-28' }, NOW);
-    expect(repo.create).toHaveBeenCalledWith({ userId: 'bondar', kind: 'SICK_LEAVE', startDay: '2026-11-26', endDay: '2026-11-28', createdById: 'bondar' });
+    expect(repo.create).toHaveBeenCalledWith({ userId: 'bondar', kind: 'SICK_LEAVE', startDay: '2026-11-26', endDay: '2026-11-28', createdById: 'bondar' }, {});
   });
   it('виконавець не заводить іншому — 403', async () => {
     users.findById.mockResolvedValue({ id: 'savchuk', unitId: 'analytics', isActive: true });
@@ -100,12 +102,12 @@ describe('довідка про вихід на роботу', () => {
 describe('«Вийшов на службу»', () => {
   it('почалась раніше — кінець учора', async () => {
     await svc.end(bondar, 'a1', NOW);
-    expect(repo.update).toHaveBeenCalledWith('a1', { endDay: '2026-11-25' });
+    expect(repo.update).toHaveBeenCalledWith('a1', { endDay: '2026-11-25' }, {});
   });
   it('почалась сьогодні чи ще попереду — знімається', async () => {
     repo.findById.mockResolvedValue(absence({ startDay: new Date('2026-11-26T00:00:00Z') }));
     expect(await svc.end(bondar, 'a1', NOW)).toBeNull();
-    expect(repo.remove).toHaveBeenCalledWith('a1');
+    expect(repo.remove).toHaveBeenCalledWith('a1', {});
   });
   it('людина не закінчує заведене керівником; керівник — так', async () => {
     repo.findById.mockResolvedValue(absence({ createdById: 'melnyk' }));

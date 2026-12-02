@@ -1,5 +1,5 @@
 import type { AbsenceKind, Prisma } from '@prisma/client';
-import { prisma } from '../../core/prisma';
+import { prisma, type Db } from '../../core/prisma';
 import { dayDate } from '../../core/time';
 
 export const absenceInclude = { user: true, createdBy: true } satisfies Prisma.AbsenceInclude;
@@ -30,15 +30,15 @@ export const absencesRepository = {
   overlapping: (userId: string, from: string, to: string, exceptId?: string) =>
     prisma.absence.findFirst({ where: { userId, ...overlaps(from, to), ...(exceptId ? { id: { not: exceptId } } : {}) }, select: { id: true } }),
 
-  create: (data: { userId: string; kind: AbsenceKind; startDay: string; endDay: string; createdById: string }) =>
-    prisma.absence.create({ data: { ...data, startDay: dayDate(data.startDay), endDay: dayDate(data.endDay) }, include: absenceInclude }),
+  create: (data: { userId: string; kind: AbsenceKind; startDay: string; endDay: string; createdById: string }, db: Db = prisma) =>
+    db.absence.create({ data: { ...data, startDay: dayDate(data.startDay), endDay: dayDate(data.endDay) }, include: absenceInclude }),
 
-  update: (id: string, data: { kind?: AbsenceKind; startDay?: string; endDay?: string }) =>
-    prisma.absence.update({
+  update: (id: string, data: { kind?: AbsenceKind; startDay?: string; endDay?: string }, db: Db = prisma) =>
+    db.absence.update({
       where: { id },
       data: { kind: data.kind, startDay: data.startDay && dayDate(data.startDay), endDay: data.endDay && dayDate(data.endDay) },
       include: absenceInclude,
     }),
 
-  remove: (id: string) => prisma.absence.delete({ where: { id } }),
+  remove: (id: string, db: Db = prisma) => db.absence.delete({ where: { id } }),
 };

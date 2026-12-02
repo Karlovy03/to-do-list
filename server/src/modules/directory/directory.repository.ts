@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../core/prisma';
+import { prisma, type Db } from '../../core/prisma';
 
 export const directoryRepository = {
   list: (includeInactive: boolean) =>
@@ -9,6 +9,6 @@ export const directoryRepository = {
     }),
   findById: (id: string) => prisma.controller.findUnique({ where: { id } }),
   findActive: (id: string) => prisma.controller.findFirst({ where: { id, isActive: true } }),
-  create: (data: Prisma.ControllerCreateInput) => prisma.controller.create({ data }),
-  update: (id: string, data: Prisma.ControllerUpdateInput) => prisma.controller.update({ where: { id }, data }),
+  create: (data: Prisma.ControllerCreateInput, db: Db = prisma) => db.controller.create({ data }),
+  update: (id: string, data: Prisma.ControllerUpdateInput, db: Db = prisma) => db.controller.update({ where: { id }, data }),
 };

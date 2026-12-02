@@ -6,7 +6,7 @@ export const unitsRepository = {
   list: () => prisma.unit.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { users: true, children: true } } } }),
   all: (db: Db = prisma) => db.unit.findMany({ select: { id: true, name: true, parentId: true } }),
   findById: (id: string) => prisma.unit.findUnique({ where: { id }, include: { _count: { select: { users: true, children: true } } } }),
-  create: (data: Prisma.UnitUncheckedCreateInput) => prisma.unit.create({ data }),
+  create: (data: Prisma.UnitUncheckedCreateInput, db: Db = prisma) => db.unit.create({ data }),
   update: (id: string, data: Prisma.UnitUncheckedUpdateInput, db: Db = prisma) => db.unit.update({ where: { id }, data }),
   /** Зміни структури — по одній: два одночасні переміщення не можуть разом утворити цикл */
   withTreeLock: <T>(fn: (db: Prisma.TransactionClient) => Promise<T>) =>
@@ -14,5 +14,5 @@ export const unitsRepository = {
       await db.$executeRaw`SELECT pg_advisory_xact_lock(${LOCKS.unitTree})`;
       return fn(db);
     }),
-  remove: (id: string) => prisma.unit.delete({ where: { id } }),
+  remove: (id: string, db: Db = prisma) => db.unit.delete({ where: { id } }),
 };

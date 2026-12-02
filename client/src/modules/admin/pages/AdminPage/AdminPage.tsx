@@ -1,5 +1,6 @@
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '@/modules/auth';
+import { AuditJournal } from '@/modules/audit';
 import { MonitoringSection } from '@/modules/monitoring';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
 import { t } from '@/shared/lib/texts';
@@ -10,8 +11,8 @@ import { UnitsTab } from '../../components/UnitsTab/UnitsTab';
 import { UsersTab } from '../../components/UsersTab/UsersTab';
 import css from './AdminPage.module.css';
 
-type Tab = 'users' | 'units' | 'directory' | 'reminders' | 'monitoring';
-const TABS: Tab[] = ['users', 'units', 'directory', 'reminders', 'monitoring'];
+type Tab = 'users' | 'units' | 'directory' | 'reminders' | 'monitoring' | 'audit';
+const TABS: Tab[] = ['users', 'units', 'directory', 'reminders', 'monitoring', 'audit'];
 
 /** Адміністрування; вкладка — в адресі (/admin/directory, /admin/monitoring/server). Права перевіряє сервер, тут лише не показуємо */
 export function AdminPage() {
@@ -32,6 +33,16 @@ export function AdminPage() {
     );
   }
 
+  // на телефоні «Журнал дій» — окремий екран зі своїм заголовком (Figma 62)
+  if (tab === 'audit' && (wc === 'sm' || wc === 'xs')) {
+    return (
+      <div className={css.page}>
+        <PageHeader eyebrow={wc === 'xs' ? undefined : t('audit.page.eyebrow')} title={t('audit.page.title')} />
+        <AuditJournal />
+      </div>
+    );
+  }
+
   return (
     <div className={css.page}>
       <PageHeader title={t('admin.common.title')} />
@@ -48,6 +59,7 @@ export function AdminPage() {
       {tab === 'directory' && <DirectoryTab />}
       {tab === 'reminders' && <RemindersTab />}
       {tab === 'monitoring' && <MonitoringSection view={sub === 'server' ? 'server' : 'visits'} />}
+      {tab === 'audit' && <AuditJournal />}
     </div>
   );
 }

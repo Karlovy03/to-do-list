@@ -8,6 +8,7 @@ import { permissions } from './task.policy';
 import { taskRepository } from './task.repository';
 import { loadVisible } from './task-query.service';
 import { announceTask } from './task-live';
+import { taskAudit } from './task.audit';
 
 export const taskProgressService = {
   /** Необов'язкова нотатка про хід і/або відсоток готовності */
@@ -32,7 +33,10 @@ export const taskProgressService = {
         },
         db,
       );
-      return taskRepository.update(t.id, progressChanged ? { progress: input.progress } : {}, db);
+      const after = await taskRepository.update(t.id, progressChanged ? { progress: input.progress } : {}, db);
+      // коментар без зміни — лише в журналі завдання; відсоток чи автоматичний «в роботі» — і сюди
+      if (after.progress !== t.progress || after.status !== t.status) await taskAudit.changed(actor, 'progress', t, after, db);
+      return after;
     });
 
     notifyInBackground({

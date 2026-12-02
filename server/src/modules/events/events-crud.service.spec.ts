@@ -9,6 +9,7 @@ vi.mock('../../core/prisma', () => ({ prisma: {}, transaction: (fn: (db: object)
 vi.mock('./events.repository', () => ({ eventsRepository: repo, EVENT_PAGE: 50 }));
 vi.mock('../users', () => ({ usersRepository: users }));
 vi.mock('../notifications', () => ({ notifyInBackground }));
+vi.mock('./events.audit', () => ({ eventAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn() } }));
 
 const { eventsCrudService: crud } = await import('./events-crud.service');
 
@@ -77,7 +78,7 @@ describe('зміна, скасування, видалення', () => {
   });
   it('видалення запланованого заходу повідомляє учасників без посилання на нього', async () => {
     await crud.remove(viewer('org'), 'e1');
-    expect(repo.remove).toHaveBeenCalledWith('e1');
+    expect(repo.remove).toHaveBeenCalledWith('e1', {});
     expect(calls('EVENT_CANCELLED')[0]).toMatchObject({ calendarEvent: { gone: true }, titleKey: 'notifications.event.deleted' });
   });
 });

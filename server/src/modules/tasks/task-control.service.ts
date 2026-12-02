@@ -9,6 +9,7 @@ import { permissions } from './task.policy';
 import { taskRepository } from './task.repository';
 import { loadVisible } from './task-query.service';
 import { announceTask } from './task-live';
+import { taskAudit } from './task.audit';
 
 export const taskControlService = {
   /** Поставити на контроль або змінити умови; таймер нагадувань починається заново */
@@ -21,7 +22,9 @@ export const taskControlService = {
     const task = await transaction(async (db) => {
       await taskRepository.clearControlLogs(t.id, db);
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'CONTROL_ON', text: fields.controlBasis ?? '', meta: { changed } }, db);
-      return taskRepository.update(t.id, fields, db);
+      const after = await taskRepository.update(t.id, fields, db);
+      await taskAudit.changed(actor, changed ? 'control_change' : 'control_on', t, after, db);
+      return after;
     });
 
     notifyInBackground({ event: changed ? 'CONTROL_CHANGED' : 'CONTROL_ON', task, to: pendingExecutors(task), actorId: actor.id });
@@ -41,7 +44,9 @@ export const taskControlService = {
     const task = await transaction(async (db) => {
       await taskRepository.clearControlLogs(t.id, db);
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'CONTROL_OFF', text: reason }, db);
-      return taskRepository.update(t.id, NO_CONTROL, db);
+      const after = await taskRepository.update(t.id, NO_CONTROL, db);
+      await taskAudit.changed(actor, 'control_off', t, after, db);
+      return after;
     });
 
     notifyInBackground({ event: 'CONTROL_OFF', task, to, actorId: actor.id });

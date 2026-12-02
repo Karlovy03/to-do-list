@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../../core/prisma';
+import { prisma, type Db } from '../../core/prisma';
 
 export const usersRepository = {
   findById: (id: string) => prisma.user.findUnique({ where: { id } }),
@@ -27,12 +27,15 @@ export const usersRepository = {
       return tx.user.update({ where: { id: userId }, data: { avatarAt: new Date() } });
     }),
 
-  removeAvatar: (userId: string) =>
-    prisma.$transaction(async (tx) => {
+  /** db — транзакція, що вже відкрита (разом із записом у журнал); без неї — власна */
+  removeAvatar: (userId: string, db?: Prisma.TransactionClient) => {
+    const run = async (tx: Prisma.TransactionClient) => {
       await tx.avatar.deleteMany({ where: { userId } });
       return tx.user.update({ where: { id: userId }, data: { avatarAt: null } });
-    }),
+    };
+    return db ? run(db) : prisma.$transaction(run);
+  },
 
-  create: (data: Prisma.UserCreateInput) => prisma.user.create({ data }),
-  update: (id: string, data: Prisma.UserUpdateInput) => prisma.user.update({ where: { id }, data }),
+  create: (data: Prisma.UserCreateInput, db: Db = prisma) => db.user.create({ data }),
+  update: (id: string, data: Prisma.UserUpdateInput, db: Db = prisma) => db.user.update({ where: { id }, data }),
 };

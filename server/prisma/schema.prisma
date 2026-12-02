@@ -451,3 +451,33 @@ model Avatar {
   data      Bytes
   updatedAt DateTime @updatedAt
 }
+
+// Журнал дій (ADR-0028): хто, коли, що змінив, над чим і що вивантажив — «було → стало».
+// Лише додавання: змінити чи видалити запис забороняє тригер бази. Імена — знімок на момент дії, тому без зв'язків з User/Unit.
+enum AuditArea {
+  USERS
+  UNITS
+  SETTINGS
+  DIRECTORY
+  TASKS
+  EVENTS
+  ABSENCES
+  TEMPLATES
+  EXPORTS // хто що вивантажив: файли шаблонів, довідки
+}
+
+model AuditEntry {
+  id         String    @id @default(cuid())
+  at         DateTime  @default(now())
+  actorId    String? // null — дія системи
+  actorName  String
+  area       AuditArea
+  action     String // назва дії — перелік у modules/audit/audit.diff.ts (AuditAction)
+  targetId   String?
+  targetName String    @default("")
+  // [{ field, from, to }]; пароль — лише факт зміни, from і to завжди null
+  changes    Json
+
+  @@index([at])
+  @@index([area, at])
+}

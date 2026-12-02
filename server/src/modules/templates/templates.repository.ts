@@ -1,5 +1,5 @@
 import type { Prisma, TemplateTextStatus } from '@prisma/client';
-import { prisma } from '../../core/prisma';
+import { prisma, type Db } from '../../core/prisma';
 import { likePattern, SNIPPET_AROUND } from './templates.search';
 
 export const templateInclude = { unit: true, uploadedBy: true } satisfies Prisma.TemplateInclude;
@@ -78,13 +78,13 @@ export const templatesRepository = {
       LIMIT ${TEMPLATE_PAGE + 1}::int OFFSET ${offset}::int`;
   },
 
-  create: (data: TemplateData & { name: string; description: string | null; unitId: string | null; uploadedById: string }) =>
-    prisma.template.create({ data, include: templateInclude, omit: light }),
+  create: (data: TemplateData & { name: string; description: string | null; unitId: string | null; uploadedById: string }, db: Db = prisma) =>
+    db.template.create({ data, include: templateInclude, omit: light }),
 
-  update: (id: string, data: Partial<TemplateData> & { name?: string; description?: string | null }) =>
-    prisma.template.update({ where: { id }, data, include: templateInclude, omit: light }),
+  update: (id: string, data: Partial<TemplateData> & { name?: string; description?: string | null }, db: Db = prisma) =>
+    db.template.update({ where: { id }, data, include: templateInclude, omit: light }),
 
-  remove: (id: string) => prisma.template.delete({ where: { id } }),
+  remove: (id: string, db: Db = prisma) => db.template.delete({ where: { id } }),
 
   /** Які з ключів файлів є в базі — для прибирання сиріт на диску */
   existingKeys: async (keys: string[]) =>

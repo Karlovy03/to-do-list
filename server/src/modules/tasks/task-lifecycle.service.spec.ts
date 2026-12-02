@@ -20,6 +20,7 @@ vi.mock('./task.repository', () => ({ taskRepository: repo, OPEN_STATUSES: ['NEW
 vi.mock('./journal.repository', () => ({ journalRepository: journal }));
 vi.mock('../notifications', () => ({ notifyInBackground }));
 vi.mock('./task-live', () => ({ announceTask }));
+vi.mock('./task.audit', () => ({ taskAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn() } }));
 
 const { taskLifecycleService: life } = await import('./task-lifecycle.service');
 

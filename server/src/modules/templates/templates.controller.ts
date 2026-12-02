@@ -42,7 +42,7 @@ export const templatesController = {
   },
   /** Скачати; ?inline=1 — відкрити в браузері, лише PDF. Файл міг бути замінений — кеш перевіряється щоразу */
   async file(req: Request, res: Response) {
-    const f = await svc.file(param(req, 'id'));
+    const f = await svc.file(await viewerOf(req), param(req, 'id'));
     const inline = req.query.inline === '1' && f.ext === 'pdf';
     res.sendFile(f.path, {
       headers: {

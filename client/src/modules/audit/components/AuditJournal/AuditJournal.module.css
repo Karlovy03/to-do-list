@@ -1,0 +1,46 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-4) 0 var(--s-2);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: 0 var(--s-4) var(--s-2);
+}
+.search {
+  max-width: 560px;
+}
+/* телефон: десять розділів — одним рядком із прокруткою, а не пів екрана капсул */
+@media (max-width: 679px) {
+  .areas {
+    margin: 0 calc(-1 * var(--s-4));
+    padding: 0 var(--s-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .areas > div {
+    flex-wrap: nowrap;
+  }
+  .areas button {
+    flex: none;
+  }
+}
+.day {
+  display: flex;
+  flex-direction: column;
+}
+.dayTitle {
+  margin: 0;
+  padding: var(--s-4) var(--s-4) var(--s-1);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

@@ -13,6 +13,8 @@ vi.mock('./templates.repository', () => ({ templatesRepository: repo, TEMPLATE_P
 vi.mock('./templates.storage', () => ({ templatesStorage: storage }));
 vi.mock('./check', () => check);
 vi.mock('../live', () => live);
+vi.mock('../../core/prisma', async (orig) => ({ ...(await orig<typeof import('../../core/prisma')>()), transaction: (fn: (db: object) => unknown) => fn({}) }));
+vi.mock('./templates.audit', () => ({ templateAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn(), downloaded: vi.fn() } }));
 
 const { templatesService: svc, downloadName, nameFromFile } = await import('./templates.service');
 
@@ -40,7 +42,7 @@ describe('додавання', () => {
     expect(repo.create).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Рапорт_відпустка', ext: 'docx', size: 48_000, storageKey: 'b'.repeat(32), unitId: 'analytics', uploadedById: 'bondar',
       searchText: 'рапорт_відпустка\n\nпрошу надати щорічну відпустку',
-    }));
+    }), {});
     expect(live.announce).toHaveBeenCalledWith({ t: 'template', id: 'new' }, expect.any(Function));
   });
   it('старий .doc — відмова ще до перевірки, файл не переноситься', async () => {
@@ -73,7 +75,7 @@ describe('додавання', () => {
 describe('заміна файлу', () => {
   it('новий ключ записано, старий файл видалено після запису; пошуковий рядок — зі старою назвою й новим текстом', async () => {
     await svc.replace(bondar, 't1', upload('новий.docx', 2000));
-    expect(repo.update).toHaveBeenCalledWith('t1', expect.objectContaining({ storageKey: 'b'.repeat(32), size: 2000, searchText: 'рапорт\n\nпрошу надати щорічну відпустку' }));
+    expect(repo.update).toHaveBeenCalledWith('t1', expect.objectContaining({ storageKey: 'b'.repeat(32), size: 2000, searchText: 'рапорт\n\nпрошу надати щорічну відпустку' }), {});
     expect(storage.remove).toHaveBeenCalledWith('a'.repeat(32));
     expect(repo.update.mock.invocationCallOrder[0]).toBeLessThan(storage.remove.mock.invocationCallOrder[0]);
   });
@@ -87,13 +89,13 @@ describe('зміна й видалення', () => {
   it('назва й опис: пошуковий рядок перераховується з наявним текстом', async () => {
     repo.contentOf.mockResolvedValue('Текст');
     await svc.update(bondar, 't1', { name: 'Нова назва', description: 'Опис' });
-    expect(repo.update).toHaveBeenCalledWith('t1', { name: 'Нова назва', description: 'Опис', searchText: 'нова назва\nопис\nтекст' });
+    expect(repo.update).toHaveBeenCalledWith('t1', { name: 'Нова назва', description: 'Опис', searchText: 'нова назва\nопис\nтекст' }, {});
   });
   it('виконавець не видаляє чужий; автор — так, і файл зникає з диска', async () => {
     await expect(svc.remove(savchuk, 't1')).rejects.toMatchObject({ status: 403 });
     expect(repo.remove).not.toHaveBeenCalled();
     await svc.remove(bondar, 't1');
-    expect(repo.remove).toHaveBeenCalledWith('t1');
+    expect(repo.remove).toHaveBeenCalledWith('t1', {});
     expect(storage.remove).toHaveBeenCalledWith('a'.repeat(32));
   });
   it('немає шаблону — 404', async () => {

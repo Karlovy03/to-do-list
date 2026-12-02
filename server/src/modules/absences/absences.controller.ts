@@ -13,7 +13,7 @@ export const absencesController = {
   },
   /** Ті самі рядки для друку або PDF у браузері */
   async attendanceDays(req: Request, res: Response) {
-    res.set('Cache-Control', 'no-store').json({ days: await svc.attendanceDays(await viewerOf(req), attendanceQuery.parse(req.query)) });
+    res.set('Cache-Control', 'no-store').json({ days: await svc.attendancePrint(await viewerOf(req), attendanceQuery.parse(req.query)) });
   },
   async attendance(req: Request, res: Response) {
     const { file, name } = await svc.attendance(await viewerOf(req), attendanceQuery.parse(req.query));

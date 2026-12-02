@@ -3,13 +3,15 @@ import type { User } from '@prisma/client';
 import type { z } from 'zod';
 import { config } from '../../core/config';
 import { badRequest, notFound } from '../../core/http-error';
-import { isUniqueViolation } from '../../core/prisma';
+import { isUniqueViolation, transaction } from '../../core/prisma';
+import { auditRepository } from '../audit';
 import { tx } from '../../core/texts';
 import { getSettings } from '../settings';
 import { unitsRepository } from '../units';
 import { usersRepository } from './users.repository';
 import type { createUserSchema, updateUserSchema } from './users.schemas';
 import { liveHub } from '../live';
+import { userCreatedEntry, userUpdatedEntry } from './users.audit';
 
 export const BCRYPT_ROUNDS = 10;
 
@@ -27,12 +29,11 @@ export const usersService = {
     return usersRepository.list(viewer.role === 'ADMIN' && includeInactive);
   },
 
-  async create(input: z.infer<typeof createUserSchema>) {
+  async create(actor: User, input: z.infer<typeof createUserSchema>) {
     if (await usersRepository.findByLogin(input.login)) throw badRequest('login_taken');
     await checkUnit(input.unitId);
     const s = await getSettings();
-    return usersRepository
-      .create({
+    const data = {
         login: input.login,
         fullName: input.fullName,
         position: input.position,
@@ -42,8 +43,13 @@ export const usersService = {
         quietFrom: s.defaultQuietFrom,
         quietTo: s.defaultQuietTo,
         muteWeekends: s.defaultMuteWeekends,
-      })
-      .catch(loginTaken);
+    };
+    // запис у журнал — у тій самій транзакції, що й зміна (ADR-0028)
+    return transaction(async (db) => {
+      const user = await usersRepository.create(data, db);
+      await auditRepository.add(await userCreatedEntry(actor, user), db);
+      return user;
+    }).catch(loginTaken);
   },
 
   async update(actor: User, id: string, input: z.infer<typeof updateUserSchema>) {
@@ -59,14 +65,18 @@ export const usersService = {
     const { password, unitId, ...rest } = input;
     // зміна пароля, ролі чи вимкнення — старі сесії стають недійсними
     const revoke = !!password || (input.role && input.role !== target.role) || input.isActive === false;
-    const updated = await usersRepository
-      .update(target.id, {
-        ...rest,
-        ...(unitId !== undefined ? { unit: unitId ? { connect: { id: unitId } } : { disconnect: true } } : {}),
-        ...(password ? { passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS) } : {}),
-        ...(revoke ? { tokenVersion: { increment: 1 } } : {}),
-      })
-      .catch(loginTaken);
+    const data = {
+      ...rest,
+      ...(unitId !== undefined ? { unit: unitId ? { connect: { id: unitId } } : { disconnect: true } } : {}),
+      ...(password ? { passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS) } : {}),
+      ...(revoke ? { tokenVersion: { increment: 1 } } : {}),
+    };
+    const updated = await transaction(async (db) => {
+      const user = await usersRepository.update(target.id, data, db);
+      const entry = await userUpdatedEntry(actor, target, input, user);
+      if (entry) await auditRepository.add(entry, db);
+      return user;
+    }).catch(loginTaken);
     // інша роль, підрозділ чи вимкнення — інша видимість: потік живих оновлень відкриється заново з новими правами
     if (revoke || (unitId !== undefined && unitId !== target.unitId)) liveHub.dropUser(target.id);
     return updated;

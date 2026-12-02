@@ -5,6 +5,8 @@ const repo = vi.hoisted(() => ({ findById: vi.fn(), findByLogin: vi.fn(), update
 vi.mock('./users.repository', () => ({ usersRepository: repo }));
 vi.mock('../units', () => ({ unitsRepository: { findById: vi.fn() } }));
 vi.mock('../settings', () => ({ getSettings: async () => ({ defaultQuietFrom: 20, defaultQuietTo: 8, defaultMuteWeekends: true }) }));
+vi.mock('../../core/prisma', async (orig) => ({ ...(await orig<typeof import('../../core/prisma')>()), transaction: (fn: (db: object) => unknown) => fn({}) }));
+vi.mock('../audit', async (orig) => ({ ...(await orig<typeof import('../audit')>()), auditRepository: { add: vi.fn() } }));
 
 const { usersService } = await import('./users.service');
 const admin = { id: 'admin', role: 'ADMIN', login: 'admin' } as User;
