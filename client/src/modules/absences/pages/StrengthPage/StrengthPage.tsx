@@ -9,6 +9,7 @@ import { useWindowClass } from '@/shared/hooks/useWindowClass';
 import { addDays, dayTitle, todayKey } from '@/shared/lib/days';
 import { placeOrRemembered, rememberPlace } from '@/shared/lib/deviceMemory';
 import { t } from '@/shared/lib/texts';
+import { shortName } from '@/shared/lib/names';
 import { formatLongDate } from '@/shared/lib/time';
 import { verticalOf } from '@/shared/lib/vertical';
 import { Button, ErrorState, Loading, PageHeader, PeriodBar, Sheet } from '@/shared/ui';
@@ -18,11 +19,14 @@ import { AbsentCard } from '../../components/AbsentCard/AbsentCard';
 import { NewAbsenceForm } from '../../components/AbsenceForm/NewAbsenceForm';
 import { PresentCard } from '../../components/PresentCard/PresentCard';
 import { StrengthCounter } from '../../components/StrengthCounter/StrengthCounter';
+import { CheckInsCard } from '../../components/CheckInsCard/CheckInsCard';
 import { AttendancePrint } from '../../components/AttendancePrint/AttendancePrint';
 import { ReportButton } from '../../components/ReportButton/ReportButton';
 import { StrengthPrint } from '../../components/StrengthPrint/StrengthPrint';
 import { UnitSheet } from '../../components/UnitSheet/UnitSheet';
 import { useAbsences } from '../../hooks/useAbsences';
+import { useUnitCheckIns } from '../../hooks/useCheckIns';
+import { checkInGroups, type CheckInGroups } from '../../lib/checkins';
 import { useReportPrint } from '../../hooks/useReportPrint';
 import { readStrength, writeStrength, type StrengthParams } from '../../lib/params';
 import { byUnit, peopleOf, strengthOn, upcomingFor } from '../../lib/strength';
@@ -53,6 +57,8 @@ function Strength({ me }: { me: Me }) {
   const params = readStrength(placeOrRemembered(sp, me.id, 'strength'), me, now);
   const unitId = params.unitId ?? vertical.units[0]?.id ?? null;
   const absences = useAbsences(params.day, addDays(params.day, UPCOMING_DAYS));
+  // відмітки — лише за сьогодні й минулі дні (ADR-0031)
+  const checkIns = useUnitCheckIns(params.day, unitId, params.day <= today);
   const [choosing, setChoosing] = useState(false);
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Absence | null>(null);
@@ -76,12 +82,14 @@ function Strength({ me }: { me: Me }) {
   const ready = units.data && people.data && absences.data;
   let body: ReactNode;
   let paper: ReactNode = null;
+  let marks: CheckInGroups | null = null;
   if (error) body = <ErrorState message={errorText(error)} onRetry={() => void Promise.all([units.refetch(), people.refetch(), absences.refetch()])} />;
   else if (!ready || !unitId) body = <Loading />;
   else {
     const scope = peopleOf(unitId, params.sub, units.data ?? [], people.data ?? []);
     const strength = strengthOn(scope, absences.data ?? [], params.day);
     const upcoming = upcomingFor(scope, absences.data ?? [], params.day, UPCOMING_DAYS);
+    if (checkIns.data?.workday && checkIns.data.day === params.day) marks = checkInGroups(scope, absences.data ?? [], checkIns.data.checkIns, params.day);
     paper = <StrengthPrint strength={strength} units={units.data ?? []} unitName={unitName} sub={params.sub} day={params.day} now={now} />;
     const wide = wc === 'md' || wc === 'lg';
     // вузькі колонки Fold і Flip — коротка дата «до 28.11» (правка власника)
@@ -91,9 +99,17 @@ function Strength({ me }: { me: Me }) {
         <AbsentCard groups={byUnit(strength.absent, units.data ?? [])} today={today} short={short} compact={wc === 'xs'} inline={wc === 'lg'} onOpen={setOpen} />
       </Section>
     );
+    // у день із відмітками праворуч — хто на роботі, з часом; запізнення й без відмітки — у «Відмітках»
+    const atWork = marks?.atWork;
     const present = (
-      <Section title={t('absences.strength.in_line')} count={strength.present.length}>
-        <PresentCard key={`${unitId}|${params.sub}|${params.day}`} people={strength.present} first={PRESENT_NAMES[wc]} />
+      <Section title={t(atWork ? 'absences.checkin.at_work' : 'absences.strength.in_line')} count={atWork ? atWork.length : strength.present.length}>
+        <PresentCard key={`${unitId}|${params.sub}|${params.day}`} people={atWork ? atWork.map((x) => x.person) : strength.present} first={PRESENT_NAMES[wc]}
+          times={atWork && new Map(atWork.map((x) => [x.person.id, x.checkIn.at]))} />
+      </Section>
+    );
+    const checks = marks && (
+      <Section title={t(params.day === today ? 'absences.checkin.section_today' : 'absences.checkin.section')} count={scope.length - strength.absent.length}>
+        <CheckInsCard me={me} groups={marks} day={params.day} />
       </Section>
     );
     const next = (
@@ -116,6 +132,7 @@ function Strength({ me }: { me: Me }) {
         <div className={css.col}>
           {wc === 'md' && bar}
           <StrengthCounter strength={strength} hideZero={wc === 'xs'} />
+          {checks}
           {absent}
           {wc === 'xs' && bar}
           {!wide && present}
@@ -140,7 +157,8 @@ function Strength({ me }: { me: Me }) {
           eyebrow={wc === 'xs' ? undefined : formatLongDate(now)}
           title={t('absences.strength.title')}
           actions={
-            paper && unitId ? <ReportButton unitId={unitId} unitName={unitName} today={today} load={report.load} print={report.print} /> : undefined
+            paper && unitId ? <ReportButton unitId={unitId} unitName={unitName} today={today} load={report.load} print={report.print}
+                unmarked={marks ? { day: params.day, names: marks.missing.map((p) => shortName(p.fullName)) } : undefined} /> : undefined
           }
         />
         {(wc === 'sm' || wc === 'lg' || !ready) && bar}

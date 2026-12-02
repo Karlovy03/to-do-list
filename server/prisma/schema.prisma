@@ -81,6 +81,12 @@ enum AbsenceKind {
   OTHER
 }
 
+// Щоденна відмітка (ADR-0031): відсутність — окремий запис Absence, не стан відмітки
+enum CheckInStatus {
+  AT_WORK
+  LATE
+}
+
 // Стан заходу зберігається лише такий; «триває» і «минув» рахуються з часу (ADR-0016)
 enum EventStatus {
   PLANNED
@@ -143,6 +149,8 @@ model User {
   eventParticipations EventParticipant[]
   absences            Absence[]          @relation("AbsenceUser")
   absencesCreated     Absence[]          @relation("AbsenceAuthor")
+  checkIns            CheckIn[]          @relation("CheckInUser")
+  checkInsSet         CheckIn[]          @relation("CheckInSetBy")
   templatesUploaded   Template[]         @relation("TemplateUploader")
   visits              Visit[]
 
@@ -384,6 +392,23 @@ model Absence {
 
   @@index([userId, startDay])
   @@index([startDay, endDay])
+}
+
+// Відмітка людини на день (ADR-0031): один запис на (людина, день за Києвом); час і день рахує сервер
+model CheckIn {
+  userId  String
+  user    User          @relation("CheckInUser", fields: [userId], references: [id], onDelete: Cascade)
+  day     DateTime      @db.Date
+  status  CheckInStatus
+  // причина запізнення — коротко, необов'язково; "" — не вказано
+  note    String        @default("")
+  // коли встановлено цей стан і ким: сама людина або керівник, що виправив
+  at      DateTime      @default(now())
+  setById String?
+  setBy   User?         @relation("CheckInSetBy", fields: [setById], references: [id], onDelete: SetNull)
+
+  @@id([userId, day])
+  @@index([day])
 }
 
 enum TemplateTextStatus {

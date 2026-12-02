@@ -4,7 +4,7 @@ import type { AuditArea, AuditChange, AuditEntry, AuditValue } from '../api/audi
 
 const MINUTE_FIELDS = new Set(['controlIntervalMin', 'deadlineOffsetsMin', 'overdueRepeatMin', 'eventReminderMin']);
 const MOMENT_FIELDS = new Set(['deadline', 'startsAt', 'endsAt']);
-const DAY_FIELDS = new Set(['startDay', 'endDay']);
+const DAY_FIELDS = new Set(['startDay', 'endDay', 'day', 'workdaysOn', 'workdaysOff']);
 const HOUR_FIELDS = new Set(['defaultQuietFrom', 'defaultQuietTo']);
 
 /** Вивантаження довідки має службову ціль — не людину й не файл */
@@ -49,6 +49,7 @@ function bytes(b: number): string {
 function enumText(area: AuditArea, field: string, v: string): string {
   if (field === 'role') return t(`admin.roles.${v}`);
   if (field === 'priority') return t(`tasks.priority.${v}`);
+  if (field === 'status' && area === 'ABSENCES') return t(`absences.checkin.status_${v}`);
   if (field === 'status') return area === 'EVENTS' ? t(`audit.values.event_${v}`) : t(`tasks.status.${v}`);
   if (field === 'kind') return t(`absences.kind.${v}`);
   if (field === 'mobileVisibility') return t(`audit.values.vis_${v}`);
@@ -67,7 +68,7 @@ function boolText(area: AuditArea, field: string, v: boolean): string {
 /** Значення поля так, як його читає людина: роль — «Керівник», термін — за Києвом, хвилини — «2 год» */
 export function valueText(area: AuditArea, field: string, v: AuditValue): string {
   if (v === null || v === '' || (Array.isArray(v) && v.length === 0)) return t('audit.values.empty');
-  if (Array.isArray(v)) return v.map((x) => (typeof x === 'number' && MINUTE_FIELDS.has(field) ? minutes(x) : String(x))).join(', ');
+  if (Array.isArray(v)) return v.map((x) => (typeof x === 'number' && MINUTE_FIELDS.has(field) ? minutes(x) : DAY_FIELDS.has(field) ? dotted(String(x)) : String(x))).join(', ');
   if (typeof v === 'boolean') return boolText(area, field, v);
   if (typeof v === 'number') {
     if (MINUTE_FIELDS.has(field)) return minutes(v);

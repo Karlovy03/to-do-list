@@ -14,6 +14,9 @@ export const usersRepository = {
 
   findActiveByUnits: (unitIds: string[]) =>
     prisma.user.findMany({ where: { unitId: { in: unitIds }, isActive: true }, orderBy: { fullName: 'asc' } }),
+  /** Усі, хто в стройовій: активні й мають підрозділ (ADR-0031) */
+  findActiveWithUnit: () => prisma.user.findMany({ where: { isActive: true, unitId: { not: null } }, select: { id: true } }),
+  findActiveAdmins: () => prisma.user.findMany({ where: { isActive: true, role: 'ADMIN' }, select: { id: true } }),
   findActiveByIds: (ids: string[]) => prisma.user.findMany({ where: { id: { in: ids }, isActive: true } }),
   countActiveByIds: (ids: string[]) => prisma.user.count({ where: { id: { in: ids }, isActive: true } }),
 

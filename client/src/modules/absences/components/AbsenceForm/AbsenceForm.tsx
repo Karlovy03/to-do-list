@@ -19,12 +19,14 @@ interface Props {
   initial?: Absence;
   /** у спільному аркуші «Створити» кнопку внизу показує лише видима форма */
   active?: boolean;
+  /** нова з «Інше» на картці «Сьогодні» чи з правки відмітки: вид і людина вже обрані */
+  preset?: { kind?: AbsenceKind; personId?: string };
   busy: boolean;
   onSubmit: (input: AbsenceInput) => void;
 }
 
 /** Відсутність (Figma 24): кому (керівнику), вид, з якого дня, на скільки днів; підсумок — коли знову на службі */
-export function AbsenceForm({ me, initial, active = true, busy, onSubmit }: Props) {
+export function AbsenceForm({ me, initial, preset: given, active = true, busy, onSubmit }: Props) {
   const formId = useId();
   const people = usePeople();
   const units = useUnits();
@@ -32,8 +34,8 @@ export function AbsenceForm({ me, initial, active = true, busy, onSubmit }: Prop
   const lead = me.role !== 'MEMBER' && !initial;
   const span = initial ? daysBetween(initial.startDay, initial.endDay) + 1 : 1;
 
-  const [personId, setPersonId] = useState(initial?.person.id ?? me.id);
-  const [kind, setKind] = useState<AbsenceKind>(initial?.kind ?? 'VACATION');
+  const [personId, setPersonId] = useState(initial?.person.id ?? given?.personId ?? me.id);
+  const [kind, setKind] = useState<AbsenceKind>(initial?.kind ?? given?.kind ?? 'VACATION');
   const [start, setStart] = useState(initial?.startDay ?? today);
   const [preset, setPreset] = useState<number | null>(PRESETS.includes(span) ? span : null);
   const [end, setEnd] = useState(initial?.endDay ?? today);

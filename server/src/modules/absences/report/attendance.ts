@@ -25,6 +25,15 @@ export interface ReportAbsence {
   kind: AbsenceKind;
 }
 
+/** Запізнення дня (ADR-0031): на 09:00 людини на місці немає — «з інших причин», ім'я вже з приміткою */
+export interface ReportLate {
+  userId: string;
+  label: string;
+}
+
+/** Колонка «з інших причин» — остання у формі */
+const OTHER_COLUMN = REPORT_COLUMNS.length - 1;
+
 export interface AttendanceRow {
   unitName: string;
   /** null — штат не вказано в жодному з підрозділів рядка */
@@ -47,20 +56,32 @@ function groupsOf(root: ReportUnit, mode: ReportMode, units: ReportUnit[], peopl
   return [...own, ...children.map((c) => ({ unit: c, ids: subtreeIds(c.id, units) }))];
 }
 
-/** Людей на день: absences — відсутності саме цього дня (у людини їх не більше однієї) */
-export function attendanceRows(root: ReportUnit, mode: ReportMode, units: ReportUnit[], people: ReportPerson[], absences: ReportAbsence[]): AttendanceRow[] {
+/**
+ * Людей на день: absences — відсутності саме цього дня (у людини їх не більше однієї);
+ * late — запізнення того ж дня; відсутність важливіша за відмітку.
+ */
+export function attendanceRows(
+  root: ReportUnit,
+  mode: ReportMode,
+  units: ReportUnit[],
+  people: ReportPerson[],
+  absences: ReportAbsence[],
+  late: ReportLate[] = [],
+): AttendanceRow[] {
   const kindOf = new Map(absences.map((a) => [a.userId, a.kind]));
+  const lateOf = new Map(late.filter((l) => !kindOf.has(l.userId)).map((l) => [l.userId, l.label]));
   return groupsOf(root, mode, units, people).map(({ unit, ids }) => {
     const staffed = units.filter((u) => ids.has(u.id) && u.staffCount !== null);
     const members = people.filter((p) => p.unitId !== null && ids.has(p.unitId));
-    const columns = REPORT_COLUMNS.map((kinds) => {
+    const columns = REPORT_COLUMNS.map((kinds, i) => {
       const names = members
         .filter((p) => {
           const kind = kindOf.get(p.id);
           return kind !== undefined && kinds.includes(kind);
         })
-        .map((p) => p.fullName)
-        .sort(byName);
+        .map((p) => p.fullName);
+      if (i === OTHER_COLUMN) for (const p of members) if (lateOf.has(p.id)) names.push(lateOf.get(p.id)!);
+      names.sort(byName);
       return { count: names.length, names };
     });
     return {

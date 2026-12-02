@@ -12,12 +12,13 @@ interface Props {
   today: string;
   load: (q: AttendanceQuery) => Promise<AttendanceDay[]>;
   print: (days: AttendanceDay[]) => void;
+  unmarked?: { day: string; names: string[] };
 }
 
 const POPOVER_WIDTH = 388;
 
 /** Іконка таблиці в шапці «В строю» (Figma 61–63): на комп'ютері й Fold — спливне вікно, на телефоні — аркуш */
-export function ReportButton({ unitId, unitName, today, load, print }: Props) {
+export function ReportButton({ unitId, unitName, today, load, print, unmarked }: Props) {
   const wc = useWindowClass();
   const anchor = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
@@ -28,6 +29,8 @@ export function ReportButton({ unitId, unitName, today, load, print }: Props) {
       unitName={unitName}
       today={today}
       withTitle={withTitle}
+      unmarked={unmarked}
+      onFix={close}
       onPdf={async (q) => {
         const days = await load(q);
         // вікно зачиняється разом із появою паперу: інакше воно потрапило б на аркуш

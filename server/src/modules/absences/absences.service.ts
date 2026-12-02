@@ -9,7 +9,8 @@ import { usersRepository } from '../users';
 import { canChangeAbsence, canCreateAbsenceFor, canExportAttendance } from './absences.policy';
 import { absencesRepository as repo } from './absences.repository';
 import type { AttendanceQuery, CreateAbsenceInput, ListAbsencesQuery, UpdateAbsenceInput } from './absences.schemas';
-import { attendanceRows } from './report/attendance';
+import { attendanceRows, type ReportLate } from './report/attendance';
+import { checkInsRepository } from './checkins/checkins.repository';
 import { attendanceSheet, dottedDay } from './report/attendance.sheet';
 import { announce } from '../live';
 import { transaction } from '../../core/prisma';
@@ -89,11 +90,16 @@ export const absencesService = {
     if (!root) throw notFound();
     if (!canExportAttendance(viewer, root.id)) throw forbidden('attendance_not_allowed');
     const people = await usersRepository.findActiveByUnits(units.map((u) => u.id));
-    const absences = await repo.inRange(q.from, q.to, people.map((p) => p.id));
+    const ids = people.map((p) => p.id);
+    const [absences, marks] = await Promise.all([repo.inRange(q.from, q.to, ids), checkInsRepository.inRange(q.from, q.to, ids)]);
     const days = Array.from({ length: daysBetween(q.from, q.to) + 1 }, (_, i) => addDays(q.from, i));
     return days.map((day) => {
       const onDay = absences.filter((a) => dayKey(a.startDay) <= day && day <= dayKey(a.endDay));
-      return { day, rows: attendanceRows(root, q.mode, units, people, onDay) };
+      // запізнення — у «з інших причин» з приміткою, як у паперовому зразку (ADR-0031)
+      const late: ReportLate[] = marks
+        .filter((m) => m.status === 'LATE' && dayKey(m.day) === day)
+        .map((m) => ({ userId: m.userId, label: m.note ? tx('absences.report.late_reason', { name: m.user.fullName, reason: m.note }) : tx('absences.report.late', { name: m.user.fullName }) }));
+      return { day, rows: attendanceRows(root, q.mode, units, people, onDay, late) };
     });
   },
 

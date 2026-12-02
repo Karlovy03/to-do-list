@@ -148,6 +148,38 @@ export function pushPayload(event: NotificationKind, subject: NotifySubject, tit
   };
 }
 
+/**
+ * Щоденна відмітка (ADR-0031): лише push, без стрічки — запасний канал тут картка «Сьогодні» на головній.
+ * Кнопки обробляє service worker: сам надсилає відмітку й показує підтвердження.
+ */
+export const checkInReminderPayload = (day: string): PushPayload => ({
+  title: tx('notifications.checkin.title'),
+  body: tx('notifications.checkin.body'),
+  url: '/',
+  tag: `checkin-${day}`,
+  checkin: {
+    atWork: tx('notifications.checkin.at_work'),
+    late: tx('notifications.checkin.late'),
+    doneAtWork: tx('notifications.checkin.done_at_work'),
+    doneLate: tx('notifications.checkin.done_late'),
+    doneBody: tx('notifications.checkin.done_body'),
+  },
+});
+
+/** Адміністраторам — лише кількість: прізвищ у push немає (ADR-0005), вони — у «В строю» */
+export const checkInSummaryPayload = (missing: number, day: string): PushPayload => ({
+  title: tx('notifications.checkin.summary_title', { n: missing }),
+  body: tx('notifications.checkin.summary_body'),
+  url: '/strength',
+  tag: `checkin-summary-${day}`,
+  actions: { open: tx('notifications.push.action_open') },
+});
+
+/** Push без запису в стрічці — лише для відмітки; збій однієї людини не заважає іншим */
+export async function pushOnly(userIds: string[], payload: PushPayload) {
+  await Promise.all(userIds.map((id) => pushToUser(id, payload).catch((err) => console.error('[push] checkin', err))));
+}
+
 /** Після коміту: не блокує відповідь, помилка лише логується */
 export function notifyInBackground(input: NotifyInput) {
   notify(input).catch((err) => console.error('[notify]', input.event, err));

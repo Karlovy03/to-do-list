@@ -7,7 +7,7 @@ import { useToast } from '@/shared/ui';
 import { adminApi, adminKeys, type PersonInput, type UnitInput, type UserInput } from '../api/admin.api';
 
 /** Збереження в адмінці: оновлює і свої списки, і списки вибору людей у завданнях */
-function useSave<V, R>(fn: (v: V) => Promise<R>, keys: QueryKey[]) {
+export function useSave<V, R>(fn: (v: V) => Promise<R>, keys: QueryKey[]) {
   const qc = useQueryClient();
   const toast = useToast();
   return useMutation({
