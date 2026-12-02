@@ -23,7 +23,7 @@ CREATE INDEX "AuditEntry_at_idx" ON "AuditEntry"("at");
 CREATE INDEX "AuditEntry_area_at_idx" ON "AuditEntry"("area", "at");
 
 
--- Журнал лише доповнюється (ADR-0028): ні застосунок, ні адміністратор не можуть змінити чи видалити запис.
+-- Журнал лише доповнюється (ADR-0029): ні застосунок, ні адміністратор не можуть змінити чи видалити запис.
 -- Відновлення з копії не заважає: pg_dump --clean видаляє таблицю цілком (DROP TABLE), тригер на це не діє.
 CREATE FUNCTION audit_entry_append_only() RETURNS trigger AS $$
 BEGIN

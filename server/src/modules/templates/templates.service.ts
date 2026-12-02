@@ -155,7 +155,7 @@ export const templatesService = {
     announceTemplate(id);
   },
 
-  /** Що віддати на скачування; бачать усі, хто увійшов. Кожне скачування — у журнал дій (ADR-0028) */
+  /** Що віддати на скачування; бачать усі, хто увійшов. Кожне скачування — у журнал дій (ADR-0029) */
   async file(viewer: Viewer, id: string) {
     const t = await repo.findById(id);
     if (!t || !isExt(t.ext) || !(await storage.exists(t.storageKey))) throw notFound();

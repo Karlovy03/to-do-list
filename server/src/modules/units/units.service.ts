@@ -15,7 +15,7 @@ async function checkParent(parentId: string | null | undefined) {
 
 const namesOf = (rows: { id: string; name: string }[]) => new Map(rows.map((u) => [u.id, u.name]));
 
-/** Структура підрозділів (ADR-0012): змінює лише адміністратор; кожна зміна — в журнал дій (ADR-0028) */
+/** Структура підрозділів (ADR-0012): змінює лише адміністратор; кожна зміна — в журнал дій (ADR-0029) */
 export const unitsService = {
   async list() {
     const rows = await unitsRepository.list();

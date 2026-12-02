@@ -3,7 +3,7 @@ import { dayKey } from '../../core/time';
 import { auditRepository, created, diff, removed, type AuditAction, type AuditValue } from '../audit';
 import type { AbsenceFull } from './absences.repository';
 
-/** Відсутність у журналі дій (ADR-0028): ціль — людина, якої вона стосується; дні — київські, «РРРР-ММ-ДД» */
+/** Відсутність у журналі дій (ADR-0029): ціль — людина, якої вона стосується; дні — київські, «РРРР-ММ-ДД» */
 const FIELDS = ['kind', 'startDay', 'endDay'] as const;
 const snapshot = (a: AbsenceFull): Record<(typeof FIELDS)[number], AuditValue> => ({ kind: a.kind, startDay: dayKey(a.startDay), endDay: dayKey(a.endDay) });
 const target = (a: AbsenceFull) => ({ id: a.userId, name: a.user.fullName });

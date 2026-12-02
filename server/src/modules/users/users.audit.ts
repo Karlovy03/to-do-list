@@ -2,7 +2,7 @@ import type { User } from '@prisma/client';
 import { actionFor, created, diff, passwordChanged, type AuditChange, type AuditValue, type AuditInput } from '../audit';
 import { unitsRepository } from '../units';
 
-/** Поля облікового запису в журналі дій (ADR-0028); порядок — як у журналі. Пароль — окремо, лише факт */
+/** Поля облікового запису в журналі дій (ADR-0029); порядок — як у журналі. Пароль — окремо, лише факт */
 export const USER_FIELDS = ['login', 'fullName', 'position', 'role', 'unit', 'isActive', 'email', 'workPhone', 'mobilePhone', 'mobileVisibility'] as const;
 
 /** Підрозділ — назвою на момент дії: перейменування згодом не змінює запис */

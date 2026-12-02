@@ -27,7 +27,7 @@ export async function getSettings(): Promise<ReminderSettings> {
   return cache.value;
 }
 
-/** Нагадування для всіх; кожне змінене поле — рядок у журналі дій (ADR-0028) */
+/** Нагадування для всіх; кожне змінене поле — рядок у журналі дій (ADR-0029) */
 export async function saveSettings(actor: User, next: ReminderSettings): Promise<ReminderSettings> {
   const value = { ...next, deadlineOffsetsMin: [...new Set(next.deadlineOffsetsMin)].sort((a, b) => b - a) };
   const before = merge((await settingsRepository.get(KEY))?.value);

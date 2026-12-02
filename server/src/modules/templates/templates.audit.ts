@@ -1,7 +1,7 @@
 import type { Db } from '../../core/prisma';
 import { auditRepository, created, diff, removed, type AuditValue } from '../audit';
 
-/** Шаблон у журналі дій (ADR-0028): опис і файл (вид і розмір у байтах); вміст файлу — ні */
+/** Шаблон у журналі дій (ADR-0029): опис і файл (вид і розмір у байтах); вміст файлу — ні */
 const FIELDS = ['name', 'description', 'ext', 'size'] as const;
 type TemplateLike = { id: string; name: string; description: string | null; ext: string; size: number };
 const snapshot = (t: TemplateLike): Record<(typeof FIELDS)[number], AuditValue> => ({ name: t.name, description: t.description, ext: t.ext, size: t.size });

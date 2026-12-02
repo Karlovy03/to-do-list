@@ -44,7 +44,7 @@ export const usersService = {
         quietTo: s.defaultQuietTo,
         muteWeekends: s.defaultMuteWeekends,
     };
-    // запис у журнал — у тій самій транзакції, що й зміна (ADR-0028)
+    // запис у журнал — у тій самій транзакції, що й зміна (ADR-0029)
     return transaction(async (db) => {
       const user = await usersRepository.create(data, db);
       await auditRepository.add(await userCreatedEntry(actor, user), db);

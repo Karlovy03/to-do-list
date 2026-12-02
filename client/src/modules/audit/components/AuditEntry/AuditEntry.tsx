@@ -1,4 +1,5 @@
 import { t } from '@/shared/lib/texts';
+import { shortName } from '@/shared/lib/names';
 import { formatTime } from '@/shared/lib/time';
 import { Avatar } from '@/shared/ui';
 import type { AuditChange, AuditEntry as Entry } from '../../api/audit.api';
@@ -32,7 +33,7 @@ function Change({ entry, c }: { entry: Entry; c: AuditChange }) {
   );
 }
 
-/** Запис журналу (Figma 61, 62): час, хто, що і над ким, під ним — зміни */
+/** Запис журналу (Figma 61, 62): час, хто, що і над ким, під ним — зміни; на телефоні час і хто — коротким рядком зверху */
 export function AuditEntry({ entry }: { entry: Entry }) {
   const actor = actorText(entry);
   const target = targetText(entry);
@@ -45,6 +46,10 @@ export function AuditEntry({ entry }: { entry: Entry }) {
         <Avatar person={{ fullName: actor }} large />
       </span>
       <div className={css.body}>
+        <p className={css.meta}>
+          <span>{formatTime(entry.at)}</span>
+          <span className={css.metaActor}>{shortName(actor)}</span>
+        </p>
         <p className={css.head}>
           <span className={css.actor}>{actor}</span> <span className={css.action}>{actionText(entry)}</span>
           {target && (

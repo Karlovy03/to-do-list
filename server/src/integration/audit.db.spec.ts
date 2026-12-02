@@ -7,7 +7,7 @@ import { invalidateUnitTree } from '../modules/units';
 import { createApp } from '../app';
 
 /*
- * Журнал дій наскрізно (ADR-0028): бачить лише адміністратор; зміна і запис — разом;
+ * Журнал дій наскрізно (ADR-0029): бачить лише адміністратор; зміна і запис — разом;
  * пароль — лише факт; запис неможливо змінити чи видалити навіть напряму в базі.
  * Записи журналу після тесту лишаються — так і задумано: видалити їх не дає тригер.
  */
@@ -24,7 +24,7 @@ const send = (who: string, method: string, path: string, body?: unknown) =>
 type Entry = { actorName: string; area: string; action: string; targetName: string; changes: { field: string; from: unknown; to: unknown }[] };
 const journal = async (query = '') => ((await (await send('admin', 'GET', `/audit?q=${encodeURIComponent(tag)}${query}`)).json()) as { items: Entry[] }).items;
 
-describe.skipIf(!run)('журнал дій на реальній базі (ADR-0028)', () => {
+describe.skipIf(!run)('журнал дій на реальній базі (ADR-0029)', () => {
   beforeAll(async () => {
     const unit = await prisma.unit.create({ data: { name: `${tag} Відділ` } });
     ids.unit = unit.id;

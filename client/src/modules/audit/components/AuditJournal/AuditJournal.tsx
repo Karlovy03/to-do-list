@@ -64,25 +64,36 @@ export function AuditJournal() {
     );
   };
 
-  return (
-    <section className={css.card}>
-      <div className={css.bar} role="group" aria-label={t('audit.page.areas_label')}>
-        <div className={css.areas}>
-          <Chips>
-            <Chip on={!area} onClick={() => setParam('area', undefined)}>
-              {t('audit.areas.all')}
+  const phone = wc === 'sm' || wc === 'xs';
+  const bar = (
+    <div className={css.bar} role="group" aria-label={t('audit.page.areas_label')}>
+      <div className={css.areas}>
+        <Chips>
+          <Chip on={!area} onClick={() => setParam('area', undefined)}>
+            {t('audit.areas.all')}
+          </Chip>
+          {AUDIT_AREAS.map((a) => (
+            <Chip key={a} on={area === a} onClick={() => setParam('area', a)}>
+              {t(`audit.areas.${a}`)}
             </Chip>
-            {AUDIT_AREAS.map((a) => (
-              <Chip key={a} on={area === a} onClick={() => setParam('area', a)}>
-                {t(`audit.areas.${a}`)}
-              </Chip>
-            ))}
-          </Chips>
-        </div>
-        <div className={css.search}>
-          <SearchField value={text} onChange={setText} placeholder={t(wc === 'sm' || wc === 'xs' ? 'audit.page.search_short' : 'audit.page.search')} />
-        </div>
+          ))}
+        </Chips>
       </div>
+      <div className={css.search}>
+        <SearchField value={text} onChange={setText} placeholder={t(phone ? 'audit.page.search_short' : 'audit.page.search')} />
+      </div>
+    </div>
+  );
+
+  // на телефоні розділи стоять над карткою (Figma 62), на комп'ютері — у ній (Figma 61)
+  return phone ? (
+    <div className={css.wrap}>
+      {bar}
+      <section className={css.card}>{body()}</section>
+    </div>
+  ) : (
+    <section className={css.card}>
+      {bar}
       {body()}
     </section>
   );

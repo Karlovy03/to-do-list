@@ -126,7 +126,7 @@ export const taskCrudService = {
   async remove(actor: Viewer, id: string) {
     const task = await loadVisible(id, actor);
     if (!permissions(task, actor).delete) throw forbidden('delete_not_allowed');
-    // завдання зникає разом зі своїм журналом — у журналі дій лишається слід (ADR-0028)
+    // завдання зникає разом зі своїм журналом — у журналі дій лишається слід (ADR-0029)
     await transaction(async (db) => {
       await taskAudit.removed(actor, task, db);
       await taskRepository.remove(task.id, db);

@@ -16,7 +16,7 @@ export const profileService = {
   async changePassword(user: User, current: string, next: string) {
     if (!(await bcrypt.compare(current, user.passwordHash))) throw badRequest('wrong_password');
     const passwordHash = await bcrypt.hash(next, BCRYPT_ROUNDS);
-    // у журнал — лише факт зміни, у тій самій транзакції (ADR-0028)
+    // у журнал — лише факт зміни, у тій самій транзакції (ADR-0029)
     const updated = await transaction(async (db) => {
       const u = await usersRepository.update(user.id, { passwordHash, tokenVersion: { increment: 1 } }, db);
       await auditRepository.add(ownPasswordEntry(user), db);

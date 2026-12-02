@@ -97,7 +97,7 @@ export const absencesService = {
     });
   },
 
-  /** Довідку для друку чи PDF теж вивантажено — у журнал дій (ADR-0028) */
+  /** Довідку для друку чи PDF теж вивантажено — у журнал дій (ADR-0029) */
   async attendancePrint(viewer: Viewer, q: AttendanceQuery) {
     const days = await absencesService.attendanceDays(viewer, q);
     await absenceAudit.exported(viewer, 'print', await reportInfo(q));

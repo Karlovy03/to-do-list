@@ -30,7 +30,7 @@ export const contactsService = {
     if (!canEditContacts(actor, id)) throw forbidden();
     const target = await usersRepository.findById(id);
     if (!target) throw notFound();
-    // своє фото людина прибирає сама, без запису; чуже прибирає лише адміністратор — це в журнал (ADR-0028)
+    // своє фото людина прибирає сама, без запису; чуже прибирає лише адміністратор — це в журнал (ADR-0029)
     if (actor.id === id || !target.avatarAt) return usersRepository.removeAvatar(id);
     return transaction(async (db) => {
       const user = await usersRepository.removeAvatar(id, db);

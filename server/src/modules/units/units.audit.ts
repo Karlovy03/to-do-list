@@ -1,7 +1,7 @@
 import type { Unit, User } from '@prisma/client';
 import { created, diff, type AuditInput, type AuditValue } from '../audit';
 
-/** Поля підрозділу в журналі дій (ADR-0028); підпорядкування — назвою на момент дії */
+/** Поля підрозділу в журналі дій (ADR-0029); підпорядкування — назвою на момент дії */
 export const UNIT_FIELDS = ['name', 'parent', 'staffCount'] as const;
 
 type Names = Map<string, string>;

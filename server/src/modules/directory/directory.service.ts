@@ -6,7 +6,7 @@ import { actionFor, auditRepository, created, diff } from '../audit';
 import { directoryRepository } from './directory.repository';
 import type { createPersonSchema, updatePersonSchema } from './directory.schemas';
 
-/** Поля особи довідника в журналі дій (ADR-0028) */
+/** Поля особи довідника в журналі дій (ADR-0029) */
 const FIELDS = ['fullName', 'position', 'organization', 'isActive'] as const;
 const by = (a: User) => ({ id: a.id, fullName: a.fullName });
 

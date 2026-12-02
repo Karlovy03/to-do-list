@@ -3,10 +3,10 @@ name: working-on-audit-journal
 description: Rules for the admin-only «Журнал дій» (audit log) of «Контроль» — what every write or file export must record, the «було → стало» change rows, password-as-fact-only, same-transaction writes, the append-only trigger, and the admin-only endpoint. Use before adding or changing any service that creates, updates or deletes data or hands out a file, and before touching server/src/modules/audit, client/src/modules/audit, the AuditEntry model or its migration.
 ---
 
-# Журнал дій (ADR-0028)
+# Журнал дій (ADR-0029)
 
 ## Що пише кожна зміна
-- Нова дія, що змінює дані (людей, структуру, налаштування, довідник, завдання, заходи, відсутності, шаблони) або віддає файл, — **пише запис у журнал**. Охоплення — ADR-0028; новий розділ — нове значення `AuditArea` (міграцією) і рядки в `client/src/modules/audit/texts/`.
+- Нова дія, що змінює дані (людей, структуру, налаштування, довідник, завдання, заходи, відсутності, шаблони) або віддає файл, — **пише запис у журнал**. Охоплення — ADR-0029; новий розділ — нове значення `AuditArea` (міграцією) і рядки в `client/src/modules/audit/texts/`.
 - Запис — у **тій самій транзакції**, що й зміна: `transaction(async (db) => { …repo.x(…, db); await auditRepository.add(entry, db); })`. Репозиторій, що бере участь, приймає `db: Db = prisma`.
 - Рядки змін — через `diff` / `created` / `removed` з `modules/audit`: лише поля, що справді змінилися; при створенні — лише «стало», при видаленні — лише «було». Нічого не змінилося — запису немає (окрім дій, важливих самих по собі: стан завдання, вивантаження).
 - Посилання на інші сутності (підрозділ, контролер, учасники) — **назвою на момент дії**, не id: перейменування згодом не змінює журнал.
@@ -22,7 +22,7 @@ description: Rules for the admin-only «Журнал дій» (audit log) of «�
 - `AuditEntry` лише доповнюється: тригер `audit_entry_append_only` (міграція `*_audit_journal`) відхиляє `UPDATE`, `DELETE`, `TRUNCATE`. Код не пише `auditEntry.update/delete/upsert`.
   Перевірка (має бути порожньо): `grep -rn "auditEntry\.\(update\|delete\|upsert\)" server/src --include=*.ts | grep -v spec`
   Контроль: та сама команда з `--include=*.spec.ts` замість `grep -v spec` — знаходить наскрізний тест незмінності.
-- Термін зберігання — безстроково (ADR-0028). Чистка старих записів — лише новим ADR разом зі зміною тригера.
+- Термін зберігання — безстроково (ADR-0029). Чистка старих записів — лише новим ADR разом зі зміною тригера.
 
 ## Хто бачить
 - Лише адміністратор: router модуля під `requireRole('ADMIN')`, решті — `403` (тест у `integration/audit.db.spec.ts`).

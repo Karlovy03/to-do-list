@@ -2,7 +2,7 @@ import type { Db } from '../../core/prisma';
 import { auditRepository, created, diff, removed, type AuditAction, type AuditValue } from '../audit';
 import type { EventFull } from './events.repository';
 
-/** Захід у журналі дій (ADR-0028): час — ISO, клієнт показує за Києвом; учасники — іменами на момент дії */
+/** Захід у журналі дій (ADR-0029): час — ISO, клієнт показує за Києвом; учасники — іменами на момент дії */
 const FIELDS = ['title', 'description', 'startsAt', 'endsAt', 'participants', 'status'] as const;
 const DESCRIPTION_MAX = 500;
 
