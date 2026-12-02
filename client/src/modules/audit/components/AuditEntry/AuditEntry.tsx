@@ -8,7 +8,7 @@ import css from './AuditEntry.module.css';
 
 /** Рядок «поле: було → стало»; створення — лише «стало», видалення й вивантаження — одне значення; пароль — лише факт */
 function Change({ entry, c }: { entry: Entry; c: AuditChange }) {
-  const single = entry.action === 'create' || entry.action === 'delete' || entry.area === 'EXPORTS';
+  const single = entry.action === 'create' || entry.action === 'delete' || entry.area === 'EXPORTS' || entry.area === 'BACKUPS';
   const was = (!single || c.from !== null) && <span className={`${css.value} ${css.was}`}>{valueText(entry.area, c.field, c.from)}</span>;
   const now = (!single || c.to !== null) && <span className={`${css.value} ${css.now}`}>{valueText(entry.area, c.field, c.to)}</span>;
   return (

@@ -1,8 +1,8 @@
 import { api } from '@/shared/api/client';
 import type { Page } from '@/shared/api/types';
 
-export type AuditArea = 'USERS' | 'UNITS' | 'SETTINGS' | 'DIRECTORY' | 'TASKS' | 'EVENTS' | 'ABSENCES' | 'TEMPLATES' | 'EXPORTS';
-export const AUDIT_AREAS: AuditArea[] = ['USERS', 'UNITS', 'SETTINGS', 'DIRECTORY', 'TASKS', 'EVENTS', 'ABSENCES', 'TEMPLATES', 'EXPORTS'];
+export type AuditArea = 'USERS' | 'UNITS' | 'SETTINGS' | 'DIRECTORY' | 'TASKS' | 'EVENTS' | 'ABSENCES' | 'TEMPLATES' | 'EXPORTS' | 'BACKUPS';
+export const AUDIT_AREAS: AuditArea[] = ['USERS', 'UNITS', 'SETTINGS', 'DIRECTORY', 'TASKS', 'EVENTS', 'ABSENCES', 'TEMPLATES', 'EXPORTS', 'BACKUPS'];
 
 export type AuditValue = string | number | boolean | number[] | string[] | null;
 export interface AuditChange {

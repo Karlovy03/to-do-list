@@ -3,6 +3,7 @@ import { conflict, HttpError, notFound } from '../../core/http-error';
 import { settingsRepository } from '../settings';
 import { dumpTo, looksLikeDump, migrate, restoreFrom } from './backups.dump';
 import { maintenance } from './backups.maintenance';
+import { backupsRepository } from './backups.repository';
 import { sign, verify, type BackupKind, type BackupMeta } from './backups.signature';
 import { backupsStorage, type BackupFile } from './backups.storage';
 
@@ -80,10 +81,11 @@ export const backupsService = {
 
   /**
    * Відновлення: свіжа копія → «обслуговування» (усі інші запити отримують 503) → psql однією транзакцією
-   * → міграції → файли шаблонів. Після цього процес треба перезапустити: кеші в пам'яті належать старій базі.
+   * → міграції → журнал дій, зроблений після копії, і запис про саме відновлення → файли шаблонів. Після цього процес треба перезапустити: кеші в пам'яті належать старій базі.
    */
-  restore: (name: string, by: string | null) =>
+  restore: (name: string, actor: { id: string; fullName: string }) =>
     exclusive('restore', async () => {
+      const by = actor.fullName;
       const file = await backupsService.fileOf(name);
       if (!(await looksLikeDump(file))) throw new HttpError(422, 'backup_broken');
       const safety = await createUnlocked('pre-restore', by);
@@ -99,6 +101,13 @@ export const backupsService = {
       await migrate().catch((err: unknown) => {
         console.error('[backups] restored, but migrate deploy failed — app stays in maintenance:', err);
         throw new HttpError(500, 'backup_migrate_failed');
+      });
+      await backupsRepository.mergeJournal({
+        actor,
+        area: 'BACKUPS',
+        action: 'restore',
+        target: { id: name, name },
+        changes: [{ field: 'safety', from: null, to: safety.name }],
       });
       await backupsStorage.restoreFiles();
       return { restored: name, safety: safety.name };

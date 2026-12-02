@@ -25,7 +25,7 @@ export const backupsController = {
   },
   async restore(req: Request, res: Response) {
     restoreBody.parse(req.body);
-    const result = await backupsService.restore(param(req, 'name'), currentUser(req).fullName);
+    const result = await backupsService.restore(param(req, 'name'), currentUser(req));
     res.on('finish', maintenance.restart);
     res.json(result);
   },

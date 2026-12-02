@@ -464,6 +464,7 @@ enum AuditArea {
   ABSENCES
   TEMPLATES
   EXPORTS // хто що вивантажив: файли шаблонів, довідки
+  BACKUPS // відновлення бази з резервної копії (ADR-0030)
 }
 
 model AuditEntry {
