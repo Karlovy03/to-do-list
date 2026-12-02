@@ -8,6 +8,7 @@ import { permissions, type TaskPermissions } from './task.policy';
 import { OPEN_STATUSES, taskRepository } from './task.repository';
 import { loadVisible } from './task-query.service';
 import { announceTask } from './task-live';
+import { taskAudit } from './task.audit';
 
 /** Зміни стану завдання (ADR-0002). Кожен перехід — умовний: подвійний клік дає 409, а не два переходи. */
 
@@ -30,7 +31,9 @@ export const taskLifecycleService = {
     const task = await transaction(async (db) => {
       if (!(await taskRepository.transition(t.id, ['NEW'], { status: 'IN_PROGRESS' }, db))) throw conflict();
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'STATUS', meta: { action: 'start' } }, db);
-      return taskRepository.findById(t.id, db);
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, 'start', t, after, db);
+      return after;
     });
     notifyInBackground({ event: 'STARTED', task: task!, to: leads(t), actorId: actor.id });
     announceTask(t.id, t, task!);
@@ -49,7 +52,9 @@ export const taskLifecycleService = {
         throw conflict();
       }
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'STATUS', text: comment, meta: { action: finished ? 'done' : 'done_part' } }, db);
-      return { task: (await taskRepository.findById(t.id, db))!, finished };
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, finished ? 'done' : 'done_part', t, after, db);
+      return { task: after, finished };
     });
     notifyInBackground({
       event: finished ? 'DONE' : 'DONE_PART',
@@ -77,7 +82,9 @@ export const taskLifecycleService = {
       if (newDeadline) {
         await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'DEADLINE', meta: { from: t.deadline.toISOString(), to: newDeadline.toISOString() } }, db);
       }
-      return (await taskRepository.findById(t.id, db))!;
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, 'return', t, after, db);
+      return after;
     });
     notifyInBackground({
       event: 'RETURNED',
@@ -99,7 +106,9 @@ export const taskLifecycleService = {
       if (!(await taskRepository.transition(t.id, OPEN_STATUSES, { status: 'DONE', completedAt: now, progress: 100 }, db))) throw conflict();
       await taskRepository.markAllAssigneesDone(t.id, now, db);
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'STATUS', text: comment, meta: { action: 'close_early' } }, db);
-      return (await taskRepository.findById(t.id, db))!;
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, 'close_early', t, after, db);
+      return after;
     });
     notifyInBackground({
       event: 'DONE',
@@ -118,7 +127,9 @@ export const taskLifecycleService = {
     const task = await transaction(async (db) => {
       if (!(await taskRepository.transition(t.id, OPEN_STATUSES, { status: 'CANCELLED', completedAt: new Date() }, db))) throw conflict();
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'STATUS', text: comment, meta: { action: 'cancel' } }, db);
-      return (await taskRepository.findById(t.id, db))!;
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, 'cancel', t, after, db);
+      return after;
     });
     notifyInBackground({ event: 'CANCELLED', task, to: stakeholders(task), actorId: actor.id, comment: comment ? { name: actor.fullName, text: comment } : undefined });
     announceTask(t.id, t, task);
@@ -135,7 +146,9 @@ export const taskLifecycleService = {
       await taskRepository.resetAssigneesDone(t.id, db);
       await taskRepository.clearReminderLogs(t.id, { keepControl: false }, db);
       await journalRepository.add({ taskId: t.id, authorId: actor.id, kind: 'STATUS', meta: { action: 'reopen' } }, db);
-      return (await taskRepository.findById(t.id, db))!;
+      const after = (await taskRepository.findById(t.id, db))!;
+      await taskAudit.changed(actor, 'reopen', t, after, db);
+      return after;
     });
     notifyInBackground({ event: 'REOPENED', task, to: executors(task), actorId: actor.id, withDeadline: 'line' });
     announceTask(t.id, t, task);

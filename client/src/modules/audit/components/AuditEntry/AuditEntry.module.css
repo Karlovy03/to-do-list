@@ -1,0 +1,132 @@
+.entry {
+  display: grid;
+  grid-template-columns: 44px auto 1fr;
+  column-gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-3) var(--s-4);
+}
+.entry + .entry {
+  border-top: 1px solid var(--line-soft);
+}
+.meta {
+  display: none;
+}
+.time {
+  padding-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.head {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+.actor,
+.target {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dot {
+  color: var(--ink-3);
+}
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+  list-style: none;
+}
+.change {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  column-gap: var(--s-3);
+  align-items: center;
+}
+.field {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.value {
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--r-tag);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.was {
+  background: var(--late-soft);
+  color: var(--late-ink);
+  text-decoration: line-through;
+}
+.now {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+.fact {
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+}
+.arrow {
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+/* телефон (Figma 62): час і хто — коротким рядком зверху, без аватара; далі «Змінено … · кого»; поле над значеннями */
+@media (max-width: 679px) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+  .time,
+  .avatar,
+  .actor {
+    display: none;
+  }
+  .meta {
+    display: flex;
+    gap: var(--s-2);
+    margin: 0;
+    color: var(--ink-3);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .metaActor {
+    color: var(--ink-2);
+  }
+  .head {
+    font-size: var(--fs-body);
+  }
+  .head::first-letter {
+    text-transform: uppercase;
+  }
+  .body {
+    grid-column: 1 / -1;
+  }
+  .change {
+    grid-template-columns: 1fr;
+    row-gap: var(--s-1);
+  }
+  .field {
+    color: var(--ink-3);
+  }
+}

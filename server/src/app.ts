@@ -21,6 +21,7 @@ import { liveRouter } from './modules/live';
 import { templatesRouter } from './modules/templates';
 import { monitoringRouter, trackActivity } from './modules/monitoring';
 import { backupsRouter, maintenanceGuard } from './modules/backups';
+import { auditRouter } from './modules/audit';
 
 export function createApp() {
   const app = express();
@@ -72,6 +73,7 @@ export function createApp() {
   api.use('/templates', templatesRouter);
   api.use('/monitoring', monitoringRouter);
   api.use('/backups', backupsRouter);
+  api.use('/audit', auditRouter);
   api.use('/notifications', notificationsRouter);
   api.use('/push', pushRouter);
   api.use('/live', liveRouter);

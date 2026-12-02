@@ -1,3 +1,6 @@
+import type { User } from '@prisma/client';
+import { transaction } from '../../core/prisma';
+import { auditRepository, diff } from '../audit';
 import { settingsRepository } from './settings.repository';
 import { DEFAULT_SETTINGS, reminderSettingsSchema, type ReminderSettings } from './settings.schemas';
 
@@ -24,9 +27,16 @@ export async function getSettings(): Promise<ReminderSettings> {
   return cache.value;
 }
 
-export async function saveSettings(next: ReminderSettings): Promise<ReminderSettings> {
+/** Нагадування для всіх; кожне змінене поле — рядок у журналі дій (ADR-0029) */
+export async function saveSettings(actor: User, next: ReminderSettings): Promise<ReminderSettings> {
   const value = { ...next, deadlineOffsetsMin: [...new Set(next.deadlineOffsetsMin)].sort((a, b) => b - a) };
-  await settingsRepository.put(KEY, value);
+  const before = merge((await settingsRepository.get(KEY))?.value);
+  const fields = Object.keys(reminderSettingsSchema.shape);
+  const changes = diff(before, value, fields);
+  await transaction(async (db) => {
+    await settingsRepository.put(KEY, value, db);
+    if (changes.length) await auditRepository.add({ actor: { id: actor.id, fullName: actor.fullName }, area: 'SETTINGS', action: 'update', changes }, db);
+  });
   cache = null;
   return value;
 }

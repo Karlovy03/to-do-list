@@ -6,3 +6,4 @@ export { contactsService } from './contacts.service';
 export { contactsSchema } from './contacts.schemas';
 export { receiveAvatar } from './avatar.upload';
 export { password as passwordSchema } from './users.schemas';
+export { ownPasswordEntry } from './users.audit';

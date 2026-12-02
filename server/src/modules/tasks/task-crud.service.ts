@@ -12,6 +12,7 @@ import { OPEN_STATUSES, taskRepository } from './task.repository';
 import { loadVisible } from './task-query.service';
 import type { createTaskSchema, updateTaskSchema } from './task.schemas';
 import { announceTask } from './task-live';
+import { taskAudit } from './task.audit';
 
 /** keep — ті, хто вже виконавець: їх не перевіряємо на активність, інакше вимкнений колега блокував би будь-яку правку */
 async function checkAssignees(actor: Viewer, ids: string[], keep: string[] = []) {
@@ -48,6 +49,7 @@ export const taskCrudService = {
         ],
         db,
       );
+      await taskAudit.created(actor, t, db);
       return t;
     });
 
@@ -105,6 +107,7 @@ export const taskCrudService = {
         },
         db,
       );
+      await taskAudit.changed(actor, 'update', t, task, db);
       return { task, finished };
     });
 
@@ -123,7 +126,11 @@ export const taskCrudService = {
   async remove(actor: Viewer, id: string) {
     const task = await loadVisible(id, actor);
     if (!permissions(task, actor).delete) throw forbidden('delete_not_allowed');
-    await taskRepository.remove(task.id);
+    // завдання зникає разом зі своїм журналом — у журналі дій лишається слід (ADR-0029)
+    await transaction(async (db) => {
+      await taskAudit.removed(actor, task, db);
+      await taskRepository.remove(task.id, db);
+    });
     announceTask(task.id, task);
   },
 };

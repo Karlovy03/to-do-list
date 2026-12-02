@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const repo = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
 vi.mock('./settings.repository', () => ({ settingsRepository: repo }));
+vi.mock('../../core/prisma', async (orig) => ({ ...(await orig<typeof import('../../core/prisma')>()), transaction: (fn: (db: object) => unknown) => fn({}) }));
+vi.mock('../audit', async (orig) => ({ ...(await orig<typeof import('../audit')>()), auditRepository: { add: vi.fn() } }));
 
 describe('загальні налаштування', () => {
   beforeEach(() => vi.resetModules());
@@ -16,7 +18,7 @@ describe('загальні налаштування', () => {
 
   it('пороги зберігаються без повторів, від більшого до меншого', async () => {
     const { saveSettings, DEFAULT_SETTINGS } = await import('./index');
-    const saved = await saveSettings({ ...DEFAULT_SETTINGS, deadlineOffsetsMin: [120, 1440, 120] });
+    const saved = await saveSettings({ id: 'admin', fullName: 'Адмін' } as never, { ...DEFAULT_SETTINGS, deadlineOffsetsMin: [120, 1440, 120] });
     expect(saved.deadlineOffsetsMin).toEqual([1440, 120]);
   });
 });

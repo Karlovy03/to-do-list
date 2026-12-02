@@ -47,5 +47,5 @@ export const eventsRepository = {
   },
 
   /** Разом з учасниками й сповіщеннями (onDelete: Cascade) */
-  remove: (id: string) => prisma.event.delete({ where: { id } }),
+  remove: (id: string, db: Db = prisma) => db.event.delete({ where: { id } }),
 };

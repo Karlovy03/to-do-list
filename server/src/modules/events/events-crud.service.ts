@@ -8,6 +8,7 @@ import { eventPermissions } from './events.policy';
 import { eventsRepository as repo, type EventFull } from './events.repository';
 import type { CreateEventInput, UpdateEventInput } from './events.schemas';
 import { announceEvent } from './event-live';
+import { eventAudit } from './events.audit';
 
 const MIN = 60_000;
 const unique = (ids: string[]) => [...new Set(ids)];
@@ -25,13 +26,20 @@ export const eventsCrudService = {
     const people = unique([actor.id, ...input.participantIds]);
     await checkInvited(people.filter((id) => id !== actor.id));
     const startsAt = input.startsAt;
-    const e = await repo.create({
-      title: input.title,
-      description: input.description,
-      startsAt,
-      endsAt: new Date(startsAt.getTime() + input.durationMin * MIN),
-      organizerId: actor.id,
-      participants: { createMany: { data: people.map((userId) => ({ userId })) } },
+    const e = await transaction(async (db) => {
+      const ev = await repo.create(
+        {
+          title: input.title,
+          description: input.description,
+          startsAt,
+          endsAt: new Date(startsAt.getTime() + input.durationMin * MIN),
+          organizerId: actor.id,
+          participants: { createMany: { data: people.map((userId) => ({ userId })) } },
+        },
+        db,
+      );
+      await eventAudit.created(actor, ev, db);
+      return ev;
     });
     notifyInBackground({ event: 'EVENT_INVITED', calendarEvent: about(e), to: people, actorId: actor.id });
     announceEvent(e.id, e);
@@ -56,7 +64,9 @@ export const eventsCrudService = {
       if (removed.length) await repo.removeParticipants(e.id, removed, db);
       if (added.length) await repo.addParticipants(e.id, added, db);
       if (timeChanged) await repo.resetReminders(e.id, db);
-      return repo.update(e.id, { title: input.title, description: input.description, ...(timeChanged ? { startsAt, endsAt } : {}) }, db);
+      const after = await repo.update(e.id, { title: input.title, description: input.description, ...(timeChanged ? { startsAt, endsAt } : {}) }, db);
+      await eventAudit.changed(actor, 'update', e, after, db);
+      return after;
     });
 
     notifyInBackground({ event: 'EVENT_INVITED', calendarEvent: about(updated), to: added, actorId: actor.id });
@@ -69,18 +79,26 @@ export const eventsCrudService = {
   async cancel(actor: Viewer, id: string, reason: string) {
     const e = await loadVisibleEvent(id, actor);
     if (!eventPermissions(e, actor).cancel) throw forbidden('event_cancel_not_allowed');
-    if (!(await repo.cancel(e.id, new Date()))) throw conflict();
+    const cancelled = await transaction(async (db) => {
+      if (!(await repo.cancel(e.id, new Date(), db))) throw conflict();
+      const after = (await repo.findById(e.id, db))!;
+      await eventAudit.changed(actor, 'cancel', e, after, db);
+      return after;
+    });
     const comment = reason ? { name: actor.fullName, text: reason } : undefined;
     notifyInBackground({ event: 'EVENT_CANCELLED', calendarEvent: about(e), to: participantIds(e), actorId: actor.id, comment });
     announceEvent(e.id, e);
-    return (await repo.findById(e.id))!;
+    return cancelled;
   },
 
   /** Назавжди, разом з учасниками й сповіщеннями; якщо захід ще мав відбутися — учасники дізнаються */
   async remove(actor: Viewer, id: string, now = new Date()) {
     const e = await loadVisibleEvent(id, actor);
     if (!eventPermissions(e, actor, now).delete) throw forbidden('event_delete_not_allowed');
-    await repo.remove(e.id);
+    await transaction(async (db) => {
+      await eventAudit.removed(actor, e, db);
+      await repo.remove(e.id, db);
+    });
     announceEvent(e.id, e);
     if (e.status === 'PLANNED' && e.endsAt.getTime() > now.getTime()) {
       notifyInBackground({ event: 'EVENT_CANCELLED', calendarEvent: about(e, true), to: participantIds(e), actorId: actor.id, titleKey: 'notifications.event.deleted' });

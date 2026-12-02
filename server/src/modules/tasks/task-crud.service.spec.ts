@@ -26,6 +26,7 @@ vi.mock('../users', () => ({ usersRepository: users }));
 vi.mock('../control', () => ({ NO_CONTROL: {}, resolveControl: vi.fn() }));
 vi.mock('../notifications', () => ({ notifyInBackground }));
 vi.mock('./task-live', () => ({ announceTask }));
+vi.mock('./task.audit', () => ({ taskAudit: { created: vi.fn(), changed: vi.fn(), removed: vi.fn() } }));
 
 const { taskCrudService: crud } = await import('./task-crud.service');
 
@@ -97,7 +98,7 @@ describe('права на зміну і видалення', () => {
     await expect(crud.remove(chief, 't1')).rejects.toMatchObject({ status: 403 });
     repo.findById.mockResolvedValue(task());
     await crud.remove(chief, 't1');
-    expect(repo.remove).toHaveBeenCalledWith('t1');
+    expect(repo.remove).toHaveBeenCalledWith('t1', {});
   });
 
   it('виконавець не створює завдання для іншої людини', async () => {

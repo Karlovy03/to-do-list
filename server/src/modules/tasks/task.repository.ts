@@ -18,7 +18,7 @@ export const REPORT_CAP = 1000;
 
 export const taskRepository = {
   /** Разом із виконавцями, журналом, сповіщеннями й нагадуваннями (onDelete: Cascade) */
-  remove: (id: string) => prisma.task.delete({ where: { id } }),
+  remove: (id: string, db: Db = prisma) => db.task.delete({ where: { id } }),
   findById: (id: string, db: Db = prisma) => db.task.findUnique({ where: { id }, include: taskInclude }),
 
   list: (where: Prisma.TaskWhereInput, orderBy: Prisma.TaskOrderByWithRelationInput[], offset: number) =>

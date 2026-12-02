@@ -14,7 +14,7 @@ export const usersController = {
   },
 
   async create(req: Request, res: Response) {
-    const user = await usersService.create(createUserSchema.parse(req.body));
+    const user = await usersService.create(currentUser(req), createUserSchema.parse(req.body));
     res.status(201).json(adminUser(user));
   },
 
