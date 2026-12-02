@@ -42,6 +42,9 @@
   --ink-3: #5d6a80;
   --on-dark: #ffffff;
   --scrim: rgba(14, 26, 43, 0.32);
+  /* шар над списком: список під ним лишається видимим (Figma 92, кадри А) */
+  --scrim-light: rgba(14, 35, 87, 0.12);
+  --shadow-layer: 0 24px 64px -12px rgba(14, 35, 87, 0.28);
 
   /* градієнти (з компонентів Figma) */
   --grad-primary: linear-gradient(180deg, #2457a8 0%, #0e2357 100%);
@@ -113,6 +116,16 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --t-fast: 0.15s;
   --t-spring: 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Рух (Figma «Основи · Рух»): три тривалості, дві криві. Зникнення на третину коротше за появу.
+     «Зменшити рух» у системі вимикає зсуви й масштаб глобально (base/reset.css) */
+  --dur-fast: 120ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+  --dur-exit: 160ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --sidebar-w-collapsed: 76px;
 
   color-scheme: light;
 }

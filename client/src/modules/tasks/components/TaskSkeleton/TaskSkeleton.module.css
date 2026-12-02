@@ -1,0 +1,55 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  animation: appear var(--dur-base) var(--ease-enter) 0.4s both;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 128px;
+  padding: var(--s-4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.line,
+.chip {
+  display: block;
+  height: 14px;
+  border-radius: var(--r-tag);
+  background: linear-gradient(90deg, var(--surface-sunken) 30%, var(--surface) 50%, var(--surface-sunken) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+.short {
+  width: 55%;
+}
+.chip {
+  width: 150px;
+  height: 28px;
+  margin-top: auto;
+  border-radius: var(--r-pill);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+/* «Зменшити рух»: без переливу, лише сірі форми */
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .chip {
+    animation: none;
+    background: var(--surface-sunken);
+  }
+}

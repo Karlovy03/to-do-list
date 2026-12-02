@@ -1,5 +1,13 @@
 .slot {
   position: relative;
+  /* нове в списку проявляється, а не вистрибує (Figma кадри Е) */
+  animation: card-in var(--dur-base) var(--ease-enter) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .under {
   position: absolute;
@@ -29,6 +37,11 @@
 }
 .card:hover {
   box-shadow: var(--shadow-raised);
+}
+/* натиск чути одразу: картка ледь «вдавлюється» (кадри А) */
+.card:active {
+  transform: scale(0.98);
+  transition-duration: var(--dur-fast);
 }
 .selected {
   border-color: var(--blue);
@@ -82,4 +95,42 @@
 }
 .bottom > :last-child {
   flex: none;
+}
+/* «Виконано» одним натиском мишею (кадри Б): з'являється при наведенні, на дотикових — свайп */
+.doneBtn {
+  position: absolute;
+  right: var(--s-3);
+  top: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: var(--ctrl-s);
+  height: var(--ctrl-s);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-enter),
+    background-color var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
+}
+.slot:hover .doneBtn,
+.doneBtn:focus-visible {
+  opacity: 1;
+}
+.doneBtn:hover {
+  border-color: var(--done);
+  background: var(--done);
+  color: var(--on-dark);
+}
+.doneBtn:active {
+  transform: scale(0.92);
+}
+@media (hover: none) {
+  .doneBtn {
+    display: none;
+  }
 }

@@ -2,7 +2,7 @@ import type { Viewer } from '../access';
 import type { Prisma } from '@prisma/client';
 import { notFound } from '../../core/http-error';
 import { canView, visibilityWhere } from './task.policy';
-import { LIST_PAGE, OPEN_STATUSES, taskRepository } from './task.repository';
+import { OPEN_STATUSES, taskRepository } from './task.repository';
 import { JOURNAL_PAGE, journalRepository } from './journal.repository';
 import type { ListQuery } from './task.schemas';
 
@@ -34,8 +34,8 @@ export const taskQueryService = {
     }
     const orderBy: Prisma.TaskOrderByWithRelationInput[] =
       q.status === 'done' ? [{ completedAt: 'desc' }, { updatedAt: 'desc' }] : [{ isControlled: 'desc' }, { deadline: 'asc' }];
-    const rows = await taskRepository.list({ AND: and }, orderBy, q.offset);
-    return { rows: rows.slice(0, LIST_PAGE), hasMore: rows.length > LIST_PAGE };
+    const rows = await taskRepository.list({ AND: and }, orderBy, q.offset, q.limit);
+    return { rows: rows.slice(0, q.limit), hasMore: rows.length > q.limit };
   },
 
   /** Довідка для наради: усі відкриті контрольні, які людина бачить, — без сторінок */

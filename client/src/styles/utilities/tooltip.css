@@ -32,6 +32,21 @@
     display: block;
     animation: tip-in var(--t-fast) 0.3s both;
   }
+  /* смуга згорнутої панелі: підпис праворуч від іконки */
+  [data-tip-side='right']::after {
+    top: 50%;
+    left: calc(100% + 10px);
+    transform: translate(0, -50%);
+  }
+  [data-tip-side='right']:hover::after,
+  [data-tip-side='right']:focus-visible::after {
+    animation: tip-in-right var(--dur-fast) both;
+  }
+}
+@keyframes tip-in-right {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes tip-in {
   from {

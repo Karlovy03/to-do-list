@@ -13,6 +13,9 @@
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
   box-shadow: var(--glass-shadow);
+  transition:
+    width var(--dur-base) var(--ease-enter),
+    padding var(--dur-base) var(--ease-enter);
 }
 .brand {
   display: flex;
@@ -70,6 +73,14 @@
 }
 .label {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease-enter);
+}
+.toggle {
+  margin-left: auto;
+  flex: none;
 }
 .count {
   min-width: 22px;
@@ -113,4 +124,62 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ink-3);
+}
+
+/* Згорнута смуга (Figma 85, кадри Г): підписи гаснуть першими, далі звужується ширина; робоча зона росте разом */
+.collapsed {
+  width: var(--sidebar-w-collapsed);
+  padding-inline: var(--s-3);
+  align-items: center;
+}
+.collapsed .brand {
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-inline: 0;
+}
+.collapsed .name,
+.collapsed .groupTitle,
+.collapsed .meText {
+  display: none;
+}
+.collapsed .toggle {
+  margin-left: 0;
+}
+.collapsed .label {
+  flex: 0 0 0;
+  opacity: 0;
+}
+.collapsed .create {
+  width: var(--ctrl-m);
+  padding: 0;
+  gap: 0;
+}
+.collapsed .nav {
+  overflow: visible;
+}
+.collapsed .item {
+  position: relative;
+  justify-content: center;
+  width: var(--ctrl-m);
+  padding: 0;
+  gap: 0;
+}
+.collapsed .count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+  line-height: 18px;
+}
+.collapsed .rule {
+  margin-inline: 0;
+}
+.collapsed .me {
+  flex-direction: column;
+}
+.collapsed .meLink {
+  flex: none;
 }

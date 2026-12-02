@@ -15,10 +15,12 @@ interface Props {
   /** вузька колонка або обкладинка Flip: без виконавців і мітки пріоритету */
   compact?: boolean;
   onSwipeDone?: () => void;
+  /** картка відкривається шаром над списком — прокрутка списку лишається на місці */
+  keepScroll?: boolean;
 }
 
 /** Картка завдання в списку: суцільна біла, без розмиття (дешево для простих телефонів) */
-export function TaskCard({ task, to, selected, compact, onSwipeDone }: Props) {
+export function TaskCard({ task, to, selected, compact, onSwipeDone, keepScroll }: Props) {
   const swipe = useSwipe(!!onSwipeDone && task.can.markDone, () => onSwipeDone?.());
   const chip = timeChipFor(task);
   const controller = task.control?.controller ? shortName(task.control.controller.name) : null;
@@ -36,6 +38,7 @@ export function TaskCard({ task, to, selected, compact, onSwipeDone }: Props) {
       )}
       <Link
         to={to}
+        preventScrollReset={keepScroll}
         className={[css.card, selected && css.selected, closed && css.closed, compact && css.compact, fresh && css.fresh].filter(Boolean).join(' ')}
         style={swipe.dx ? { transform: `translateX(${swipe.dx}px)` } : undefined}
         aria-current={selected ? 'true' : undefined}
@@ -53,6 +56,11 @@ export function TaskCard({ task, to, selected, compact, onSwipeDone }: Props) {
           {!compact && <Avatars people={task.assignees} />}
         </div>
       </Link>
+      {onSwipeDone && task.can.markDone && !closed && (
+        <button type="button" className={css.doneBtn} aria-label={t('tasks.actions.done')} data-tip={t('tasks.actions.done')} onClick={onSwipeDone}>
+          <Icon name="check" size={18} />
+        </button>
+      )}
     </div>
   );
 }

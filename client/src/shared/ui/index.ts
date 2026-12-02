@@ -10,6 +10,7 @@ export * from './DraftNote';
 export * from './Field';
 export * from './GroupHeader';
 export * from './Icon';
+export * from './LayerPanel';
 export * from './ListDetail';
 export * from './LoadMore';
 export * from './PageHeader';

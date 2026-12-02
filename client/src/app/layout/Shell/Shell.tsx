@@ -11,6 +11,7 @@ import { BottomNav } from '../BottomNav/BottomNav';
 import { CreateSheet } from '../CreateSheet/CreateSheet';
 import { Rail } from '../Rail/Rail';
 import { Sidebar } from '../Sidebar/Sidebar';
+import { useCollapsed } from '../Sidebar/useCollapsed';
 import css from './Shell.module.css';
 
 /**
@@ -26,6 +27,7 @@ export function Shell() {
   const unread = useUnread();
   const wc = useWindowClass();
   const [creating, setCreating] = useState(false);
+  const sidebar = useCollapsed();
   const { pathname } = useLocation();
   usePushSync(me?.id);
 
@@ -38,7 +40,9 @@ export function Shell() {
   const focused = phone && /\/[te]\/[^/]+$/.test(pathname);
   return (
     <div className={[css.shell, css[wc], focused && css.focused].filter(Boolean).join(' ')}>
-      {wc === 'lg' && <Sidebar me={me} unread={unread} onCreate={open} onLogout={() => logout.mutate()} />}
+      {wc === 'lg' && (
+        <Sidebar me={me} unread={unread} onCreate={open} onLogout={() => logout.mutate()} collapsed={sidebar.collapsed} onToggle={sidebar.toggle} />
+      )}
       {wc === 'md' && <Rail unread={unread} onCreate={open} />}
       <main className={css.main}>
         <Outlet />

@@ -21,8 +21,9 @@ export const taskRepository = {
   remove: (id: string, db: Db = prisma) => db.task.delete({ where: { id } }),
   findById: (id: string, db: Db = prisma) => db.task.findUnique({ where: { id }, include: taskInclude }),
 
-  list: (where: Prisma.TaskWhereInput, orderBy: Prisma.TaskOrderByWithRelationInput[], offset: number) =>
-    prisma.task.findMany({ where, include: taskInclude, orderBy, skip: offset, take: LIST_PAGE + 1 }),
+  /** На один рядок більше за порцію — так видно, чи є ще */
+  list: (where: Prisma.TaskWhereInput, orderBy: Prisma.TaskOrderByWithRelationInput[], offset: number, limit = LIST_PAGE) =>
+    prisma.task.findMany({ where, include: taskInclude, orderBy, skip: offset, take: limit + 1 }),
 
   listAll: (where: Prisma.TaskWhereInput, orderBy: Prisma.TaskOrderByWithRelationInput[]) =>
     prisma.task.findMany({ where, include: taskInclude, orderBy, take: REPORT_CAP }),

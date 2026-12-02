@@ -14,9 +14,9 @@ import type { Scope } from '@/modules/tasks';
 import { Shell } from './layout/Shell/Shell';
 
 /** Кожен розділ завдань має свою адресу і вкладену адресу вибраного завдання …/t/:taskId */
-const scopeRoutes = (path: string, scope: Scope): RouteObject[] => [
-  { path, element: <TasksPage scope={scope} /> },
-  { path: `${path === '/' ? '' : path}/t/:taskId`, element: <TasksPage scope={scope} /> },
+const scopeRoutes = (path: string, scope: Scope, archive = false): RouteObject[] => [
+  { path, element: <TasksPage key={archive ? 'archive' : 'work'} scope={scope} archive={archive} /> },
+  { path: `${path === '/' ? '' : path}/t/:taskId`, element: <TasksPage key={archive ? 'archive' : 'work'} scope={scope} archive={archive} /> },
 ];
 
 export const router = createBrowserRouter([
@@ -28,6 +28,11 @@ export const router = createBrowserRouter([
       ...scopeRoutes('/control', 'controlled'),
       ...scopeRoutes('/authored', 'authored'),
       ...scopeRoutes('/all', 'all'),
+      // «Архів» виконаних і скасованих (рішення 02.12, Figma 94, 99)
+      ...scopeRoutes('/archive', 'mine', true),
+      ...scopeRoutes('/archive/control', 'controlled', true),
+      ...scopeRoutes('/archive/authored', 'authored', true),
+      ...scopeRoutes('/archive/all', 'all', true),
       { path: '/events', element: <EventsPage /> },
       { path: '/events/e/:eventId', element: <EventsPage /> },
       { path: '/calendar', element: <CalendarPage /> },
