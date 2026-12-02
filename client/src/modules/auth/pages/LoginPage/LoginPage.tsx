@@ -26,10 +26,10 @@ export function LoginPage() {
       </div>
       <form className={css.form} onSubmit={submit}>
         <Field label={t('auth.login.login')}>
-          <Input autoComplete="username" autoCapitalize="none" value={form.login} onChange={(e) => setForm({ ...form, login: e.target.value })} required />
+          <Input className={css.input} autoComplete="username" autoCapitalize="none" value={form.login} onChange={(e) => setForm({ ...form, login: e.target.value })} required />
         </Field>
         <Field label={t('auth.login.password')}>
-          <Input type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+          <Input className={css.input} type="password" autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
         </Field>
         <FormError>{login.error ? errorText(login.error) : null}</FormError>
         <Button type="submit" variant="primary" size="l" block disabled={login.isPending}>
