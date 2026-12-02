@@ -12,7 +12,9 @@ printf 'All current data will be replaced by %s. Type YES to continue: ' "$file"
 read -r answer
 [ "$answer" = "YES" ] || { echo "cancelled"; exit 1; }
 docker compose stop app
-gzip -dc "$file" | docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kontrol kontrol
+# the schema is dropped first: --clean in the dump removes only the objects the copy itself has,
+# so tables of newer migrations would survive while their record in _prisma_migrations would not
+{ printf 'DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\n'; gzip -dc "$file"; } | docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kontrol kontrol
 # the copy may be older than the code: catch the schema up, exactly as a deploy does
 docker compose run --rm app npx prisma migrate deploy
 docker compose start app

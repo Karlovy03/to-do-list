@@ -57,13 +57,21 @@ export async function looksLikeDump(file: string): Promise<boolean> {
 }
 
 /**
- * Відновлює базу однією транзакцією: якщо щось піде не так, база лишається такою, як була.
+ * Схема очищається повністю: --clean у дампі видаляє лише ті об'єкти, що є в самій копії.
+ * Без цього таблиці новіших міграцій лишились би, а запису про ці міграції вже не було б —
+ * і наступний migrate deploy упав би на «already exists».
+ */
+const CLEAN_SCHEMA = 'DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\n';
+
+/**
+ * Відновлює базу однією транзакцією разом з очищенням схеми: якщо щось піде не так, база лишається такою, як була.
  * ON_ERROR_STOP — зупинитися на першій помилці; -X — без чужих налаштувань psql.
  */
 export const restoreFrom = (file: string) =>
-  run('psql', ['-X', '-q', '--no-password', '-v', 'ON_ERROR_STOP=1', '--single-transaction'], (p) =>
-    pipeline(createReadStream(file), createGunzip(), p.stdin!),
-  );
+  run('psql', ['-X', '-q', '--no-password', '-v', 'ON_ERROR_STOP=1', '--single-transaction'], async (p) => {
+    p.stdin!.write(CLEAN_SCHEMA);
+    await pipeline(createReadStream(file), createGunzip(), p.stdin!);
+  });
 
 /** Відновлена копія може бути старшою за код: доганяємо схему тими самими міграціями, що й деплой (ADR-0009) */
 export function migrate() {
