@@ -1,0 +1,137 @@
+.section {
+  /* ширина колонки кнопок — спільна для заголовків і рядків, щоб колонки збігались */
+  --backup-actions-w: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--r-card);
+  background: var(--late-soft);
+  color: var(--late-ink);
+}
+.bannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-small);
+}
+.bannerText b {
+  font-size: var(--fs-body);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-5) var(--s-6);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+}
+.titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.titles h2 {
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+}
+.titles small {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+.buttons {
+  display: flex;
+  gap: var(--s-2);
+}
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2.5fr) minmax(0, 1fr) var(--backup-actions-w);
+  gap: var(--s-4);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.foot {
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line-soft);
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+.narrow {
+  display: none;
+}
+
+/* Fold: без картки-обгортки, копії — окремими картками */
+@media (max-width: 1199px) {
+  .card {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .cols,
+  .foot {
+    display: none;
+  }
+  .list {
+    gap: var(--s-3);
+  }
+}
+
+/* телефон (Figma 66): кнопки на всю ширину */
+@media (max-width: 679px) {
+  .head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .titles h2 {
+    display: none;
+  }
+  .titles {
+    order: 2;
+  }
+  .buttons {
+    flex-direction: column-reverse;
+  }
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: inline;
+  }
+}
+.banner > svg {
+  flex-shrink: 0;
+}
+@media (max-width: 1199px) {
+  .titles {
+    flex-basis: 100%;
+  }
+}

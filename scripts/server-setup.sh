@@ -32,7 +32,8 @@ timedatectl set-timezone Europe/Kyiv 2>/dev/null || true
 # daily database backup at 03:17 Kyiv time (scripts/backup.sh); log in backups/backup.log
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 OWNER="${SUDO_USER:-root}"
-mkdir -p "$REPO/backups" && chown "$OWNER" "$REPO/backups"
+# backups/ is written by the app (uid 1000 in the container) and read by $OWNER: shared group, setgid (ADR-0028)
+mkdir -p "$REPO/backups" && chown 1000:"$(id -g "$OWNER")" "$REPO/backups" && chmod 2770 "$REPO/backups"
 printf '17 3 * * * %s cd %s && ./scripts/backup.sh >> backups/backup.log 2>&1\n' "$OWNER" "$REPO" > /etc/cron.d/kontrol-backup
 chmod 644 /etc/cron.d/kontrol-backup
 

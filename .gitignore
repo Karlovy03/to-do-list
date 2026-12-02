@@ -7,5 +7,5 @@ client/android/app/build/
 client/android/.gradle/
 client/ios/App/Pods/
 client/ios/App/build/
-backups/
+/backups/
 server/storage/
