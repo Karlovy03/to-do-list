@@ -21,6 +21,10 @@ const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric',
  * у базі такий день — це опівніч UTC тієї дати, тож арифметика днів не залежить від переходу на літній час.
  */
 export const kyivDay = (d: Date): string => dayFmt.format(d);
+
+const clockFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+/** «РРРР-ММ-ДД_ГГХХСС» за Києвом — для імен файлів, що сортуються за часом */
+export const kyivStamp = (d: Date): string => `${kyivDay(d)}_${clockFmt.format(d).replaceAll(':', '').replace(/^24/, '00')}`;
 export const dayDate = (key: string): Date => new Date(`${key}T00:00:00.000Z`);
 export const dayKey = (d: Date): string => d.toISOString().slice(0, 10);
 export const addDays = (key: string, n: number): string => dayKey(new Date(dayDate(key).getTime() + n * 864e5));

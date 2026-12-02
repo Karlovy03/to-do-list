@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
-# Restores the database from a backup made by scripts/backup.sh, then the files of «Шаблони» from backups/files/.
-# The app is stopped while the database is replaced.
+# Emergency restore from the server's shell, for when the app itself does not start.
+# Normally restore from «Адміністрування → Резервні копії» (ADR-0028): it makes a safety copy first.
+# Restores the database (in one transaction: on error nothing changes), then the files of «Шаблони» from backups/files/.
+# The app is stopped while the database is replaced. Unlike the admin console, any file is accepted here — whoever has this shell owns the server anyway.
 # Usage: ./scripts/restore.sh backups/kontrol-2026-11-26_0317.sql.gz
 set -eu
 cd "$(dirname "$0")/.."
@@ -10,7 +12,9 @@ printf 'All current data will be replaced by %s. Type YES to continue: ' "$file"
 read -r answer
 [ "$answer" = "YES" ] || { echo "cancelled"; exit 1; }
 docker compose stop app
-gzip -dc "$file" | docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U kontrol kontrol
+gzip -dc "$file" | docker compose exec -T db psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kontrol kontrol
+# the copy may be older than the code: catch the schema up, exactly as a deploy does
+docker compose run --rm app npx prisma migrate deploy
 docker compose start app
 # files go in through the app container, so they belong to its user (node), as uploads do
 if [ -d backups/files ] && [ -n "$(ls -A backups/files)" ]; then
