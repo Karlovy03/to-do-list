@@ -4,6 +4,7 @@ import { ApiError, UNAUTHORIZED_EVENT } from '@/shared/api/client';
 import { forgetPeople } from '@/shared/lib/deviceMemory';
 import { setToken } from '@/shared/lib/token';
 import { authApi, authKeys } from '../api/auth.api';
+import { endSession } from '../lib/endSession';
 
 /** Поточний користувач; null — не увійшов */
 export function useSession() {
@@ -52,8 +53,7 @@ export function useLogout() {
       // спільний комп'ютер: наступний не побачить чужих фільтрів, недавніх людей, згорнутого (ADR-0022)
       forgetPeople();
       await setToken(null);
-      qc.clear();
-      qc.setQueryData(authKeys.me, null);
+      endSession(qc);
     },
   });
 }
