@@ -1,0 +1,7 @@
+# Завдання таблицею (Figma 93)
+task: "Завдання"
+deadline: "Термін"
+assignees: "Виконавці"
+control: "Контроль"
+mark: "Позначка"
+no_control: "—"

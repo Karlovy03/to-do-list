@@ -12,15 +12,17 @@ interface Props {
   /** обкладинка Flip: без учасників */
   compact?: boolean;
   now: Date;
+  /** список лишається на місці, коли картка відкривається шаром */
+  keepScroll?: boolean;
 }
 
 /** Картка заходу (Figma «Захід / Картка»): ліворуч початок і тривалість, праворуч назва, стан і учасники */
-export function EventCard({ event, to, selected, compact, now }: Props) {
+export function EventCard({ event, to, selected, compact, now, keepScroll }: Props) {
   const phase = phaseOf(event, now);
   const chip = eventChip(event, now);
   const cls = [css.card, selected && css.selected, (phase === 'past' || phase === 'cancelled') && css.over, phase === 'cancelled' && css.cancelled, compact && css.compact];
   return (
-    <Link to={to} className={cls.filter(Boolean).join(' ')} aria-current={selected ? 'true' : undefined}>
+    <Link to={to} preventScrollReset={keepScroll} className={cls.filter(Boolean).join(' ')} aria-current={selected ? 'true' : undefined}>
       <div className={css.time}>
         <b>{formatTime(event.startsAt)}</b>
         <small>{durationLabel(event.durationMin)}</small>

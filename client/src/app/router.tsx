@@ -33,8 +33,11 @@ export const router = createBrowserRouter([
       ...scopeRoutes('/archive/control', 'controlled', true),
       ...scopeRoutes('/archive/authored', 'authored', true),
       ...scopeRoutes('/archive/all', 'all', true),
-      { path: '/events', element: <EventsPage /> },
-      { path: '/events/e/:eventId', element: <EventsPage /> },
+      { path: '/events', element: <EventsPage key="work" /> },
+      { path: '/events/e/:eventId', element: <EventsPage key="work" /> },
+      // «Архів» минулих заходів замість вкладки «Минулі» (рішення 02.12, Figma 95)
+      { path: '/events/archive', element: <EventsPage key="archive" archive /> },
+      { path: '/events/archive/e/:eventId', element: <EventsPage key="archive" archive /> },
       { path: '/calendar', element: <CalendarPage /> },
       { path: '/calendar/t/:taskId', element: <CalendarPage /> },
       { path: '/calendar/e/:eventId', element: <CalendarPage /> },

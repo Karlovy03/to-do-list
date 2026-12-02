@@ -8,10 +8,23 @@
   background: var(--surface);
   box-shadow: var(--shadow-card);
   color: inherit;
-  transition: box-shadow var(--t-fast);
+  /* нове в списку проявляється, а не вистрибує (Figma кадри Е) */
+  animation: card-in var(--dur-base) var(--ease-enter) both;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .card:hover {
   box-shadow: var(--shadow-raised);
+}
+/* натиск чути одразу: картка ледь «вдавлюється» (кадри А) */
+.card:active {
+  transform: scale(0.98);
+  transition-duration: var(--dur-fast);
 }
 .selected {
   border-color: var(--blue);

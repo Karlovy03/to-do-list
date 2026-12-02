@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EVENT_PAGE } from './events.repository';
 
 const future = z.coerce.date().refine((d) => d.getTime() > Date.now(), { message: 'start_in_past' });
 /** Орієнтовна тривалість, хв: від коротких 5 хв до цілого робочого дня */
@@ -21,6 +22,8 @@ export const updateEventSchema = z.object({ title, description, startsAt: future
 export const listEventsQuery = z.object({
   when: z.enum(['upcoming', 'past']).default('upcoming'),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
+  /** Порція «Показати ще»: на телефоні менша, на комп'ютері більша */
+  limit: z.coerce.number().int().min(10).max(EVENT_PAGE).default(EVENT_PAGE),
 });
 
 export const cancelEventSchema = z.object({ reason: z.string().trim().max(500).default('') });

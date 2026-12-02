@@ -1,0 +1,17 @@
+/* заголовок ліворуч, «Архів» праворуч на рівні заголовка (Figma 95) */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.head > :first-child {
+  min-width: 0;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-left: auto;
+}

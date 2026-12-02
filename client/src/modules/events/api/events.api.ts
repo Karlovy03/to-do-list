@@ -16,12 +16,12 @@ export type EventChanges = Partial<EventInput>;
 
 export const eventKeys = {
   all: ['events'] as const,
-  list: (when: When) => ['events', 'list', when] as const,
+  list: (when: When, limit: number) => ['events', 'list', when, limit] as const,
   detail: (id: string) => ['events', 'detail', id] as const,
 };
 
 export const eventsApi = {
-  list: (when: When, offset = 0) => api<Page<AppEvent>>('/events', { query: { when, offset } }),
+  list: (when: When, limit: number, offset = 0) => api<Page<AppEvent>>('/events', { query: { when, limit, offset } }),
   get: (id: string) => api<AppEvent>(`/events/${id}`),
   create: (input: EventInput) => api<AppEvent>('/events', { method: 'POST', body: input }),
   update: (id: string, changes: EventChanges) => api<AppEvent>(`/events/${id}`, { method: 'PATCH', body: changes }),

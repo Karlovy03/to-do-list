@@ -42,6 +42,7 @@ const paths = {
   event: 'M21 11V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h6M8 2v4M16 2v4M3 10h18M17 14v3l2 1M17 22a5 5 0 100-10 5 5 0 000 10z',
   sidebar: 'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM9 4v16',
   archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 } as const;
 
 export type IconName = keyof typeof paths;

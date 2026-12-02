@@ -1,0 +1,18 @@
+.list,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.list {
+  gap: var(--s-5);
+}
+.time {
+  color: var(--navy-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cancelled a {
+  text-decoration: line-through;
+}
