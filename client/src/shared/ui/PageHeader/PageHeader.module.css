@@ -11,6 +11,17 @@
   flex-direction: column;
   gap: var(--s-1);
 }
+/* з інструментами оболонки заголовок ділить рядок із ними й не переноситься під них */
+.withTools .titles {
+  flex-basis: 0;
+}
+.tools {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
 .eyebrow {
   font-size: var(--fs-small);
   font-weight: 600;

@@ -8,5 +8,5 @@ export { absenceLabel, absenceOf, covers, KINDS, zeroByKind } from './lib/absenc
 export { AbsenceWarning } from './components/AbsenceWarning/AbsenceWarning';
 export { useAbsenceMark } from './hooks/useAbsenceMark';
 export { StrengthLine } from './components/StrengthLine/StrengthLine';
-export { TodayCard } from './components/TodayCard/TodayCard';
+export { CheckInDock } from './components/CheckInDock/CheckInDock';
 export { checkInKeys } from './api/checkins.api';

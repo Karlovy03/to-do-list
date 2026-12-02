@@ -58,12 +58,10 @@ export function EventsPage({ archive = false }: { archive?: boolean }) {
       wide={wide}
       list={
         <>
-          <div className={css.head}>
-            <PageHeader eyebrow={eyebrow} title={archive ? t('events.list.archive_title') : t('events.list.title')} />
-            <div className={css.right}>
-              <ViewSwitch value={view} onChange={setView} />
-              {!archive && <ArchiveLink to={eventsBase(true)} label={t('events.list.archive')} />}
-            </div>
+          <PageHeader eyebrow={eyebrow} title={archive ? t('events.list.archive_title') : t('events.list.title')} />
+          <div className={css.bar}>
+            <ViewSwitch value={view} onChange={setView} />
+            {!archive && <ArchiveLink to={eventsBase(true)} label={t('events.list.archive')} />}
           </div>
           {content}
           {!archive && !wide && !list.isLoading && <ArchiveLinkBottom to={eventsBase(true)} label={t('events.list.archive_more')} />}

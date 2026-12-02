@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router-dom';
+import { CheckInDock } from '@/modules/absences';
 import { useLogout, useSession } from '@/modules/auth';
 import { PushBanner, usePushSync, useUnread } from '@/modules/notifications';
 import { LizardCheer } from '@/modules/tasks';
@@ -44,10 +45,12 @@ export function Shell() {
         <Sidebar me={me} unread={unread} onCreate={open} onLogout={() => logout.mutate()} collapsed={sidebar.collapsed} onToggle={sidebar.toggle} />
       )}
       {wc === 'md' && <Rail unread={unread} onCreate={open} />}
-      <main className={css.main}>
-        <Outlet />
-        <ScrollRestoration getKey={placeKey} />
-      </main>
+      <CheckInDock me={me} float={!focused}>
+        <main className={css.main}>
+          <Outlet />
+          <ScrollRestoration getKey={placeKey} />
+        </main>
+      </CheckInDock>
       <UpdateBanner />
       <LizardCheer />
       <NewTaskNotice />

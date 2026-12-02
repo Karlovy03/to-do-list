@@ -1,0 +1,95 @@
+/* Плаваюча відмітка (Figma 92 «Відмітка · плаваюча», кадри В). Нічого не зсуває: fixed поверх сторінки */
+.panel {
+  position: fixed;
+  z-index: var(--z-header);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  transform-origin: top right;
+  animation: float-in var(--dur-slow) var(--ease-enter) both;
+}
+/* комп'ютер, Fold, планшет: капсула вгорі праворуч робочої зони */
+@media (min-width: 680px) {
+  .panel {
+    top: calc(var(--s-4) + var(--safe-top));
+    right: max(var(--s-6), calc((100vw - var(--content-max)) / 2 + var(--s-6)));
+    max-width: min(720px, calc(100vw - 2 * var(--s-6)));
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-6);
+    border-radius: var(--r-pill);
+  }
+}
+/* телефон: картка над нижньою навігацією, як і сама навігація */
+@media (max-width: 679px) {
+  .panel {
+    left: var(--s-4);
+    right: var(--s-4);
+    bottom: calc(var(--nav-h) + var(--s-4) + var(--s-3) + var(--safe-bottom));
+    padding: var(--s-4);
+    border-radius: var(--r-card);
+    transform-origin: top right;
+  }
+  .text,
+  .buttons,
+  .late {
+    flex-basis: 100%;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+/* стискається й рухається до місця чипа в шапці; чип проявляється назустріч */
+.leave {
+  pointer-events: none;
+  animation: fly-out var(--dur-base) var(--ease-exit) both;
+}
+@keyframes fly-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.2);
+  }
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+}
+.sub {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+}
+.buttons {
+  display: flex;
+  gap: var(--s-2);
+}
+.late {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-2);
+}
+.other {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) 0;
+  border: 0;
+  background: none;
+  color: var(--navy-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
