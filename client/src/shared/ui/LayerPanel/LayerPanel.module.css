@@ -1,0 +1,79 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sheet);
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s-4);
+  background: var(--scrim-light);
+  animation: fade var(--dur-base) var(--ease-enter) both;
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-6) var(--s-8) var(--s-6);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-layer);
+  outline: none;
+  transform-origin: left center;
+  animation: grow var(--dur-slow) var(--ease-enter) both;
+  scrollbar-width: thin;
+}
+.close {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  z-index: 1;
+}
+.leaving {
+  animation: fade-out var(--dur-exit) var(--ease-exit) both;
+}
+.leaving .panel {
+  animation: shrink var(--dur-exit) var(--ease-exit) both;
+}
+@keyframes fade {
+  from {
+    background: transparent;
+  }
+}
+@keyframes fade-out {
+  to {
+    background: transparent;
+  }
+}
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: translateX(32px) scale(0.96);
+  }
+}
+@keyframes shrink {
+  to {
+    opacity: 0;
+    transform: translateX(32px) scale(0.96);
+  }
+}
+@media print {
+  .backdrop {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+  .panel {
+    width: 100%;
+    height: auto;
+    border: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  .close {
+    display: none;
+  }
+}

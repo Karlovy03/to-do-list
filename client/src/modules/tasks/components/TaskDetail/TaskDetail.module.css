@@ -191,3 +191,7 @@
   color: var(--ink-3);
   font-size: var(--fs-small);
 }
+/* у шарі над списком праворуч угорі — хрестик шару; номер не ховається під ним */
+:global([data-layer]) .top {
+  padding-right: calc(var(--icon-btn) + var(--s-2));
+}

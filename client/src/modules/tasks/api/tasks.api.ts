@@ -6,6 +6,8 @@ export interface ListParams {
   scope: Scope;
   status: 'open' | 'done' | 'all';
   q?: string;
+  /** порція «Показати ще» (сервер приймає 10–50) */
+  limit?: number;
 }
 
 export interface NewTask {
@@ -40,7 +42,7 @@ function post<T>(path: string, body: unknown = {}, keepalive?: boolean) {
 }
 
 export const tasksApi = {
-  list: (p: ListParams, offset = 0) => api<Page<Task>>('/tasks', { query: { scope: p.scope, status: p.status, q: p.q, offset } }),
+  list: (p: ListParams, offset = 0) => api<Page<Task>>('/tasks', { query: { scope: p.scope, status: p.status, q: p.q, limit: p.limit, offset } }),
   report: () => api<Task[]>('/tasks/report'),
   summary: () => api<Summary>('/tasks/summary'),
   get: (id: string) => api<TaskDetail>(`/tasks/${id}`),

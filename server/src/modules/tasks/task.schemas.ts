@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { controlInputSchema } from '../control';
+import { LIST_PAGE } from './task.repository';
 
 const future = z.coerce.date().refine((d) => d.getTime() > Date.now(), { message: 'deadline_in_past' });
 const comment = z.string().trim().max(2000);
@@ -10,6 +11,8 @@ export const listQuery = z.object({
   q: z.string().trim().max(100).optional(),
   assignee: z.string().max(40).optional(),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
+  /** порція «Показати ще»: картки на комп'ютері 20, на телефоні 15, таблиця 50 */
+  limit: z.coerce.number().int().min(10).max(LIST_PAGE).default(LIST_PAGE),
 });
 export type ListQuery = z.infer<typeof listQuery>;
 

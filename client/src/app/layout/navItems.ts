@@ -19,7 +19,7 @@ export type NavGroup = 'work' | 'people' | 'docs' | 'system';
 
 /** Телефон і рейка (Figma «v3/Навігація»): п'ять розділів; «Контроль» — вкладка в «Завданнях», «Ще» — налаштування */
 export const PRIMARY_NAV: NavItem[] = [
-  { to: '/', label: 'app.nav.tasks', icon: 'list', match: /^\/(t\/|control|authored|all)/ },
+  { to: '/', label: 'app.nav.tasks', icon: 'list', match: /^\/(t\/|control|authored|all|archive)/ },
   { to: '/events', label: 'app.nav.events', icon: 'event' },
   { to: '/calendar', label: 'app.nav.calendar', icon: 'calendar' },
   { to: '/notifications', label: 'app.nav.notifications', icon: 'bell', unread: true },
@@ -29,7 +29,7 @@ export const PRIMARY_NAV: NavItem[] = [
 
 /** Бічна панель комп'ютера (Figma 60): усі розділи, згруповані — «Робота», «Люди», «Документи», під лінією — налаштування */
 export const SIDEBAR_NAV: NavItem[] = [
-  { to: '/', label: 'app.nav.tasks', icon: 'list', match: /^\/(t\/|authored|all)/, group: 'work' },
+  { to: '/', label: 'app.nav.tasks', icon: 'list', match: /^\/(t\/|authored|all|archive)/, group: 'work' },
   { to: '/events', label: 'app.nav.events', icon: 'event', group: 'work' },
   { to: '/calendar', label: 'app.nav.calendar', icon: 'calendar', group: 'work' },
   { to: '/control', label: 'app.nav.control', icon: 'shield', group: 'work' },

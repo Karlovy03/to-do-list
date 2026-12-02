@@ -40,6 +40,8 @@ const paths = {
   copy: 'M11 9h9a2 2 0 012 2v9a2 2 0 01-2 2h-9a2 2 0 01-2-2v-9a2 2 0 012-2zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1',
   calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
   event: 'M21 11V6a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h6M8 2v4M16 2v4M3 10h18M17 14v3l2 1M17 22a5 5 0 100-10 5 5 0 000 10z',
+  sidebar: 'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM9 4v16',
+  archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',
 } as const;
 
 export type IconName = keyof typeof paths;

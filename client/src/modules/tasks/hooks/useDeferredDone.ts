@@ -8,10 +8,10 @@ import { useToast } from '@/shared/ui';
 import { taskKeys, tasksApi } from '../api/tasks.api';
 import { hideCheer, shouldCheer, showCheer } from '../lib/cheer';
 
-export const UNDO_MS = 5000;
+export const UNDO_MS = 6000;
 
 /**
- * «Виконано» свайпом: запит іде через 5 с, поки показано тост «Скасувати».
+ * «Виконано» свайпом: запит іде через 6 с, поки показано тост «Скасувати».
  * Скасування не потребує сервера — запит просто не надсилається.
  * Ящірка на контрольному з'являється одразу, разом із тостом, і «Скасувати» прибирає й її.
  */
