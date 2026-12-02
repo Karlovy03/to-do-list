@@ -1,0 +1,52 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2.5fr) minmax(0, 1fr) var(--backup-actions-w);
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line-soft);
+}
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.when small {
+  font-size: var(--fs-label);
+  color: var(--ink-3);
+}
+.size {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.narrow {
+  display: none;
+}
+
+/* Fold і телефон (Figma 66): картка — час і вид угорі, розмір під ними, дві кнопки на всю ширину */
+@media (max-width: 1199px) {
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'when kind' 'size size' 'actions actions';
+    gap: var(--s-2) var(--s-3);
+    padding: var(--s-4);
+    border: 0;
+    border-radius: var(--r-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .when { grid-area: when; }
+  .kind { grid-area: kind; }
+  .size { grid-area: size; font-size: var(--fs-label); font-weight: 400; color: var(--ink-3); }
+  .actions { grid-area: actions; }
+  .actions > * { flex: 1; }
+  .wide { display: none; }
+  .narrow { display: inline; }
+}

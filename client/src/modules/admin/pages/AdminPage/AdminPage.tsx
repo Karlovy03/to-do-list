@@ -1,5 +1,6 @@
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useSession } from '@/modules/auth';
+import { BackupsSection } from '@/modules/backups';
 import { AuditJournal } from '@/modules/audit';
 import { MonitoringSection } from '@/modules/monitoring';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
@@ -11,8 +12,8 @@ import { UnitsTab } from '../../components/UnitsTab/UnitsTab';
 import { UsersTab } from '../../components/UsersTab/UsersTab';
 import css from './AdminPage.module.css';
 
-type Tab = 'users' | 'units' | 'directory' | 'reminders' | 'monitoring' | 'audit';
-const TABS: Tab[] = ['users', 'units', 'directory', 'reminders', 'monitoring', 'audit'];
+type Tab = 'users' | 'units' | 'directory' | 'reminders' | 'monitoring' | 'backups' | 'audit';
+const TABS: Tab[] = ['users', 'units', 'directory', 'reminders', 'monitoring', 'backups', 'audit'];
 
 /** Адміністрування; вкладка — в адресі (/admin/directory, /admin/monitoring/server). Права перевіряє сервер, тут лише не показуємо */
 export function AdminPage() {
@@ -43,6 +44,16 @@ export function AdminPage() {
     );
   }
 
+  // «Резервні копії» поза комп'ютером — теж окремий екран (Figma 66)
+  if (tab === 'backups' && wc !== 'lg') {
+    return (
+      <div className={css.page}>
+        <PageHeader eyebrow={wc === 'xs' ? undefined : t(wc === 'sm' ? 'backups.page.eyebrow_phone' : 'backups.page.eyebrow')} title={t('backups.page.title')} />
+        <BackupsSection />
+      </div>
+    );
+  }
+
   return (
     <div className={css.page}>
       <PageHeader title={t('admin.common.title')} />
@@ -59,6 +70,7 @@ export function AdminPage() {
       {tab === 'directory' && <DirectoryTab />}
       {tab === 'reminders' && <RemindersTab />}
       {tab === 'monitoring' && <MonitoringSection view={sub === 'server' ? 'server' : 'visits'} />}
+      {tab === 'backups' && <BackupsSection />}
       {tab === 'audit' && <AuditJournal />}
     </div>
   );

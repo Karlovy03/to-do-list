@@ -37,6 +37,9 @@ const schema = z.object({
   // файли шаблонів (ADR-0023): у контейнері — том /app/files
   FILES_DIR: z.string().optional(),
   FILES_MAX_TOTAL_MB: z.coerce.number().int().min(1).default(5000),
+  // резервні копії бази (ADR-0028): у контейнері — тека backups/ репозиторію на сервері
+  BACKUPS_DIR: z.string().optional(),
+  BACKUP_KEEP_DAYS: z.coerce.number().int().min(1).default(14),
 });
 
 const parsed = schema.safeParse({ ...process.env, DATABASE_URL: process.env.DATABASE_URL ?? (isTest ? 'postgresql://test' : undefined) });
@@ -51,4 +54,5 @@ export const config = {
   isProd: env.NODE_ENV === 'production',
   clientDist: env.CLIENT_DIST ?? path.resolve(__dirname, '../../../client/dist'),
   filesDir: env.FILES_DIR ?? (isTest ? path.join(os.tmpdir(), 'kontrol-files-test') : path.resolve(__dirname, '../../storage')),
+  backupsDir: env.BACKUPS_DIR ?? (isTest ? path.join(os.tmpdir(), 'kontrol-backups-test') : path.resolve(__dirname, '../../../backups')),
 };

@@ -9,6 +9,9 @@
   --surface-sunken: #edf1f7;
   --line: #dce3ee;
   --line-soft: #e9eef5;
+  /* поле на білій картці входу: межа 3.3:1 до картки (WCAG 1.4.11 ≥ 3:1), Figma 180:4316, варіант A */
+  --field-strong: #e3e8f0;
+  --line-strong: #7a869a;
 
   /* бренд МВС */
   --navy: #0e2357;

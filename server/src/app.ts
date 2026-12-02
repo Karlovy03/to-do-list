@@ -20,6 +20,7 @@ import { notificationsRouter, pushRouter } from './modules/notifications';
 import { liveRouter } from './modules/live';
 import { templatesRouter } from './modules/templates';
 import { monitoringRouter, trackActivity } from './modules/monitoring';
+import { backupsRouter, maintenanceGuard } from './modules/backups';
 import { auditRouter } from './modules/audit';
 
 export function createApp() {
@@ -50,10 +51,12 @@ export function createApp() {
 
   const api = express.Router();
   api.use(originGuard);
-  api.use(loadUser);
   api.get('/health', (_req, res) => {
     res.json({ ok: true });
   });
+  // під час відновлення бази (ADR-0028) — 503 для всього, включно з входом; health — щоб клієнт знав, коли сервер знову живий
+  api.use(maintenanceGuard);
+  api.use(loadUser);
   api.use('/auth', authRouter);
   api.use(requireAuth);
   // кожен запит людини — її активність (візити, ADR-0024); пише у фоні
@@ -69,6 +72,7 @@ export function createApp() {
   api.use('/absences', absencesRouter);
   api.use('/templates', templatesRouter);
   api.use('/monitoring', monitoringRouter);
+  api.use('/backups', backupsRouter);
   api.use('/audit', auditRouter);
   api.use('/notifications', notificationsRouter);
   api.use('/push', pushRouter);
