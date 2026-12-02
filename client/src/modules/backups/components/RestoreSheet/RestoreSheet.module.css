@@ -1,0 +1,40 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.copy b {
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+.ok,
+.ok b {
+  background: var(--done-soft);
+  color: var(--done-ink);
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: var(--s-5);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  width: 100%;
+}
