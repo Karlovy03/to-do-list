@@ -15,8 +15,8 @@ const RANGE_CAP = 2000;
 export const eventsRepository = {
   findById: (id: string, db: Db = prisma) => db.event.findUnique({ where: { id }, include: eventInclude }),
 
-  list: (where: Prisma.EventWhereInput, orderBy: Prisma.EventOrderByWithRelationInput, offset: number) =>
-    prisma.event.findMany({ where, include: eventInclude, orderBy, skip: offset, take: EVENT_PAGE + 1 }),
+  list: (where: Prisma.EventWhereInput, orderBy: Prisma.EventOrderByWithRelationInput, offset: number, limit = EVENT_PAGE) =>
+    prisma.event.findMany({ where, include: eventInclude, orderBy, skip: offset, take: limit + 1 }),
 
   /** Заходи, що перетинають період [from, to) */
   inRange: (where: Prisma.EventWhereInput, from: Date, to: Date) =>

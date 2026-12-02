@@ -53,3 +53,7 @@
     background: var(--surface-sunken);
   }
 }
+/* нижча картка (заходи) */
+.low .card {
+  min-height: 96px;
+}

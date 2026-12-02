@@ -1,20 +1,20 @@
-import { useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { TodayCard } from '@/modules/absences';
 import { useSession } from '@/modules/auth';
 import { errorText } from '@/shared/api/errors';
+import { useFocusReturn } from '@/shared/hooks/useFocusReturn';
+import { listPageSize, useListView } from '@/shared/hooks/useListView';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
 import { t } from '@/shared/lib/texts';
-import { Empty, ErrorState, ListDetail, LoadMore } from '@/shared/ui';
+import { ArchiveLinkBottom, Empty, ErrorState, ListDetail, ListSkeleton, LoadMore } from '@/shared/ui';
 import type { Scope } from '../../api/tasks.api';
-import { ArchiveLink } from '../../components/TasksHeader/ArchiveLink';
 import { TaskDetail } from '../../components/TaskDetail/TaskDetail';
 import { TaskList } from '../../components/TaskList/TaskList';
-import { TaskSkeleton } from '../../components/TaskSkeleton/TaskSkeleton';
+import { TaskTable } from '../../components/TaskTable/TaskTable';
 import { TasksHeader } from '../../components/TasksHeader/TasksHeader';
 import { useDeferredDone } from '../../hooks/useDeferredDone';
 import { useSummary, useTaskList } from '../../hooks/useTasks';
-import { pageSize, scopePath } from '../../lib/paths';
+import { scopePath } from '../../lib/paths';
 
 const EMPTY: Record<Scope, string> = { mine: 'empty', controlled: 'empty_controlled', authored: 'empty_authored', all: 'empty' };
 
@@ -28,17 +28,18 @@ export function TasksPage({ scope, archive = false }: { scope: Scope; archive?: 
   const navigate = useNavigate();
   const wc = useWindowClass();
   const wide = wc === 'md' || wc === 'lg';
-  const step = pageSize(!wide);
+  const [view, setView] = useListView('kt_view_tasks');
+  const step = listPageSize(!wide, view);
   const list = useTaskList({ scope, status: archive ? 'done' : 'open', limit: step });
   const summary = useSummary();
   const deferred = useDeferredDone();
   const base = scopePath(scope, archive);
-  useFocusReturn(taskId);
+  useFocusReturn(taskId, 't');
 
   if (!me) return null;
 
   const content = list.isLoading ? (
-    <TaskSkeleton grid={wide} />
+    <ListSkeleton grid={wide} />
   ) : list.error ? (
     <ErrorState message={errorText(list.error)} onRetry={() => void list.refetch()} />
   ) : list.items.length === 0 ? (
@@ -49,15 +50,19 @@ export function TasksPage({ scope, archive = false }: { scope: Scope; archive?: 
     )
   ) : (
     <>
-      <TaskList
-        tasks={list.items}
-        base={base === '/' ? '' : base}
-        selectedId={taskId}
-        compact={wc === 'xs'}
-        grid={wide}
-        hidden={deferred.pending}
-        onSwipeDone={archive ? undefined : deferred.markDone}
-      />
+      {view === 'table' ? (
+        <TaskTable tasks={list.items} base={base === '/' ? '' : base} selectedId={taskId} hidden={deferred.pending} keepScroll={wide} />
+      ) : (
+        <TaskList
+          tasks={list.items}
+          base={base === '/' ? '' : base}
+          selectedId={taskId}
+          compact={wc === 'xs'}
+          grid={wide}
+          hidden={deferred.pending}
+          onSwipeDone={archive ? undefined : deferred.markDone}
+        />
+      )}
       {list.hasMore && <LoadMore step={step} onClick={list.loadMore} busy={list.loadingMore} />}
     </>
   );
@@ -67,9 +72,17 @@ export function TasksPage({ scope, archive = false }: { scope: Scope; archive?: 
       wide={wide}
       list={
         <>
-          <TasksHeader scope={scope} role={me.role} summary={summary.data} archive={archive} today={scope === 'mine' && !archive ? <TodayCard me={me} /> : undefined} />
+          <TasksHeader
+            scope={scope}
+            role={me.role}
+            summary={summary.data}
+            archive={archive}
+            view={view}
+            onView={setView}
+            today={scope === 'mine' && !archive ? <TodayCard me={me} /> : undefined}
+          />
           {content}
-          {!archive && !wide && !list.isLoading && <ArchiveLink to={scopePath(scope, true)} />}
+          {!archive && !wide && !list.isLoading && <ArchiveLinkBottom to={scopePath(scope, true)} label={t('tasks.list.archive_more')} />}
         </>
       }
       detail={taskId ? <TaskDetail key={taskId} id={taskId} back={base} /> : null}
@@ -77,16 +90,4 @@ export function TasksPage({ scope, archive = false }: { scope: Scope; archive?: 
       layer={{ label: t('tasks.detail.layer_label'), onClose: () => navigate(base, { preventScrollReset: true }) }}
     />
   );
-}
-
-/** Після закриття шару фокус повертається на ту саму картку — людина там, де була */
-function useFocusReturn(taskId: string | undefined) {
-  const last = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (!taskId && last.current) {
-      const card = document.querySelector<HTMLElement>(`a[href$="/t/${CSS.escape(last.current)}"]`);
-      card?.focus({ preventScroll: true });
-    }
-    last.current = taskId;
-  }, [taskId]);
 }

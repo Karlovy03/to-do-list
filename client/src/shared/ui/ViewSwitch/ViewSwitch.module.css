@@ -1,0 +1,28 @@
+.root {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+}
+.root button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 38px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink-3);
+  transition: background-color var(--dur-fast) var(--ease-enter), color var(--dur-fast) var(--ease-enter);
+}
+.root button:hover {
+  color: var(--ink);
+}
+.root .on {
+  background: var(--surface);
+  color: var(--blue-ink);
+  box-shadow: var(--shadow-card);
+}

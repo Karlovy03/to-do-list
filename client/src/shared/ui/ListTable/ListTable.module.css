@@ -1,0 +1,102 @@
+.card {
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.table col {
+  width: var(--w, auto);
+}
+.table th {
+  height: 38px;
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.table td {
+  padding: var(--s-3) var(--s-4);
+  font-size: var(--fs-small);
+  vertical-align: middle;
+}
+.row {
+  position: relative;
+  /* нові рядки проявляються під наявними, прокрутка не стрибає (Figma 93) */
+  animation: row-in var(--dur-base) var(--ease-enter) both;
+  transition: background-color var(--dur-fast) var(--ease-enter);
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+  }
+}
+.row + .row td {
+  border-top: 1px solid var(--line-soft);
+}
+.row:hover {
+  background: var(--canvas);
+}
+.selected {
+  background: var(--blue-soft);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+.muted td {
+  color: var(--ink-2);
+}
+.table [data-phone] {
+  display: none;
+}
+.link {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.muted .link {
+  color: var(--ink-2);
+}
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.link:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+@media (max-width: 679px) {
+  /* телефон: лишаються дві-три колонки, ширини — за вмістом */
+  .table {
+    table-layout: auto;
+  }
+  .table col {
+    width: auto;
+  }
+  .table [data-wide] {
+    display: none;
+  }
+  /* під назвою — те, що на комп'ютері стоїть окремою колонкою (термін, стан) */
+  .table [data-phone] {
+    display: flex;
+    margin-top: var(--s-2);
+  }
+  .table th,
+  .table td {
+    padding-inline: var(--s-3);
+  }
+}

@@ -13,46 +13,9 @@
 .bar > :first-child {
   min-width: 0;
 }
-.archive,
-.back {
-  display: inline-flex;
+.right {
+  display: flex;
   align-items: center;
-  gap: var(--s-2);
-  font-weight: 600;
-}
-.archive {
-  min-height: var(--ctrl-m);
-  padding: 0 var(--s-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  transition: box-shadow var(--dur-fast) var(--ease-enter);
-}
-.archive:hover {
-  box-shadow: var(--shadow-raised);
-}
-.back {
-  color: var(--blue-ink);
-}
-.back:hover {
-  text-decoration: underline;
-}
-@media (max-width: 679px) {
-  /* телефон: «Архів» — внизу списку, тут лише перемикач (Figma 98) */
-  .archive {
-    display: none;
-  }
-}
-.archiveBottom {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-2);
-  align-self: center;
-  min-height: var(--ctrl-m);
-  color: var(--blue-ink);
-  font-size: var(--fs-small);
-  font-weight: 600;
+  gap: var(--s-3);
+  margin-left: auto;
 }

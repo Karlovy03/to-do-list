@@ -110,3 +110,7 @@
 .warning svg {
   flex: none;
 }
+/* у шарі праворуч угорі — хрестик закриття; шапка йому не заважає */
+:global([data-layer]) .top {
+  padding-right: calc(var(--icon-btn) + var(--s-2));
+}
