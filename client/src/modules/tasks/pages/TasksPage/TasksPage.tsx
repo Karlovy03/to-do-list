@@ -1,5 +1,4 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { TodayCard } from '@/modules/absences';
 import { useSession } from '@/modules/auth';
 import { errorText } from '@/shared/api/errors';
 import { useFocusReturn } from '@/shared/hooks/useFocusReturn';
@@ -79,7 +78,6 @@ export function TasksPage({ scope, archive = false }: { scope: Scope; archive?: 
             archive={archive}
             view={view}
             onView={setView}
-            today={scope === 'mine' && !archive ? <TodayCard me={me} /> : undefined}
           />
           {content}
           {!archive && !wide && !list.isLoading && <ArchiveLinkBottom to={scopePath(scope, true)} label={t('tasks.list.archive_more')} />}

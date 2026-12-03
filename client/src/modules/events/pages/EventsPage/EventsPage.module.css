@@ -1,17 +1,7 @@
-/* заголовок ліворуч, «Архів» праворуч на рівні заголовка (Figma 95) */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-.head > :first-child {
-  min-width: 0;
-}
-.right {
+/* під заголовком праворуч: «картки / таблиця» і «Архів» (Figma 95, ряд «Перемикачі») */
+.bar {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--s-3);
-  margin-left: auto;
 }
