@@ -10,3 +10,4 @@ export { useAbsenceMark } from './hooks/useAbsenceMark';
 export { StrengthLine } from './components/StrengthLine/StrengthLine';
 export { CheckInDock } from './components/CheckInDock/CheckInDock';
 export { checkInKeys } from './api/checkins.api';
+export { useMarkCheckIn, useMyCheckIn } from './hooks/useCheckIns';

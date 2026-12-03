@@ -10,6 +10,8 @@ import { NewTaskNotice } from '../../live/NewTaskNotice';
 import { UpdateBanner } from '../../update/UpdateBanner/UpdateBanner';
 import { BottomNav } from '../BottomNav/BottomNav';
 import { CreateSheet } from '../CreateSheet/CreateSheet';
+import { Palette } from '../Palette/Palette';
+import { usePaletteHotkeys } from '../Palette/usePaletteHotkeys';
 import { Rail } from '../Rail/Rail';
 import { Sidebar } from '../Sidebar/Sidebar';
 import { useCollapsed } from '../Sidebar/useCollapsed';
@@ -28,8 +30,10 @@ export function Shell() {
   const wc = useWindowClass();
   const [creating, setCreating] = useState(false);
   const sidebar = useCollapsed();
+  const [palette, setPalette] = useState(false);
   const { pathname } = useLocation();
   usePushSync(me?.id);
+  usePaletteHotkeys(() => setPalette((v) => !v), () => setCreating(true));
 
   if (isLoading) return <Loading />;
   if (!me) return <Navigate to="/login" replace />;
@@ -55,6 +59,7 @@ export function Shell() {
       <NewTaskNotice />
       {!focused && <PushBanner />}
       {phone && !focused && <BottomNav onCreate={open} />}
+      {palette && <Palette me={me} onClose={() => setPalette(false)} onCreate={open} sidebar={wc === 'lg' ? sidebar : null} />}
       {creating && <CreateSheet me={me} initial={pathname.startsWith('/events') ? 'event' : 'task'} onClose={() => setCreating(false)} />}
     </div>
   );
