@@ -1,0 +1,131 @@
+/* Шар швидкого пошуку (Figma 97): легке затемнення, панель 680 px угорі по центру */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(var(--s-4), 12vh, 110px) var(--s-4) var(--s-4);
+  background: var(--scrim-light);
+  animation: fade var(--dur-fast) var(--ease-enter);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: min(560px, 100%);
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-layer);
+  animation: rise var(--dur-base) var(--ease-enter);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-3);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.group {
+  padding: var(--s-3) var(--s-3) var(--s-1);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.on {
+  background: var(--blue-soft);
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+  color: var(--navy-ink);
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.text b,
+.text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text b {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.text small {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.kbd {
+  flex: none;
+  padding: 2px var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-tag);
+  background: var(--surface);
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.empty {
+  padding: var(--s-6) var(--s-3);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+.footer {
+  padding: var(--s-3) var(--s-5);
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
