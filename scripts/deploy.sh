@@ -4,7 +4,30 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-step() { echo; echo "==> $1"; }
+# The build takes tens of minutes on the small VM, longer than a browser SSH session lives.
+# So the deploy runs detached (nohup + setsid), writes everything to deploy.log, and this terminal only follows that log:
+# a dropped connection stops the following, not the deploy. Reconnect and run: tail -f deploy.log
+LOG=deploy.log
+if [ -z "${DEPLOY_DETACHED:-}" ]; then
+  if ! (exec 9>.deploy.lock; flock -n 9); then
+    echo "DEPLOY FAILED: another deploy is still running (see $(pwd)/$LOG)" >&2
+    exit 1
+  fi
+  : >"$LOG"
+  DEPLOY_DETACHED=1 nohup setsid -w "$0" "$@" >"$LOG" 2>&1 </dev/null &
+  pid=$!
+  echo "Deploy started in the background; log: $(pwd)/$LOG"
+  echo "Closing this terminal will not stop it. To follow it again: cd $(pwd) && tail -f $LOG"
+  tail -n +1 -f --pid="$pid" "$LOG"
+  wait "$pid"
+  exit $?
+fi
+
+# one deploy at a time: the lock is held until this script ends
+exec 9>.deploy.lock
+flock -n 9 || { echo "DEPLOY FAILED: another deploy is still running" >&2; exit 1; }
+
+step() { echo; echo "==> $(date +%H:%M:%S) $1"; }
 fail() {
   echo >&2
   echo "DEPLOY FAILED: $1" >&2
