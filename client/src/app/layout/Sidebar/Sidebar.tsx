@@ -7,7 +7,6 @@ import css from './Sidebar.module.css';
 
 interface Props {
   me: Me;
-  unread: number;
   onCreate: () => void;
   onLogout: () => void;
   /** згорнута в смугу іконок (Figma 85, кадри Г): підписи — підказками праворуч */
@@ -16,7 +15,7 @@ interface Props {
 }
 
 /** Комп'ютер і DeX: плаваюча скляна бічна панель зі знаком МВС; згортається в смугу, робоча зона росте */
-export function Sidebar({ me, unread, onCreate, onLogout, collapsed, onToggle }: Props) {
+export function Sidebar({ me, onCreate, onLogout, collapsed, onToggle }: Props) {
   const { pathname } = useLocation();
   const tip = (label: string) => (collapsed ? { 'data-tip': label, 'data-tip-side': 'right' } : {});
   return (
@@ -41,7 +40,7 @@ export function Sidebar({ me, unread, onCreate, onLogout, collapsed, onToggle }:
         {grouped(visible(SIDEBAR_NAV, me.role)).map(({ group, items }) => (
           <div key={group} className={css.group} role="group" aria-label={group === 'system' ? undefined : t(`app.nav.group_${group}`)}>
             {group === 'system' ? <hr className={css.rule} /> : <span className={css.groupTitle} aria-hidden>{t(`app.nav.group_${group}`)}</span>}
-            {items.map((item) => <Item key={item.to} item={item} on={isCurrent(item, pathname)} unread={unread} collapsed={collapsed} />)}
+            {items.map((item) => <Item key={item.to} item={item} on={isCurrent(item, pathname)} collapsed={collapsed} />)}
           </div>
         ))}
       </nav>
@@ -60,7 +59,7 @@ export function Sidebar({ me, unread, onCreate, onLogout, collapsed, onToggle }:
   );
 }
 
-function Item({ item, on, unread, collapsed }: { item: NavItem; on: boolean; unread: number; collapsed: boolean }) {
+function Item({ item, on, collapsed }: { item: NavItem; on: boolean; collapsed: boolean }) {
   const label = t(item.label);
   return (
     <NavLink
@@ -72,7 +71,6 @@ function Item({ item, on, unread, collapsed }: { item: NavItem; on: boolean; unr
     >
       <Icon name={item.icon} size={20} />
       <span className={css.label}>{label}</span>
-      {item.unread && unread > 0 && <span className={css.count}>{unread}</span>}
     </NavLink>
   );
 }

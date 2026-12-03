@@ -11,6 +11,8 @@ interface Props {
   me: Me;
   /** на телефоні в картці завдання чи заходу відмітка не висить — там панель дій */
   float: boolean;
+  /** решта інструментів шапки поруч із чипом (дзвіночок) */
+  tools?: ReactNode;
   children: ReactNode;
 }
 
@@ -18,7 +20,7 @@ interface Props {
  * Відмітка присутності в оболонці (ADR-0031, ADR-0034): зранку — плаваюча панель «Де ви сьогодні?»,
  * після відмітки — чип «На роботі» в шапці кожної сторінки. Запис оптимістичний, помилка повертає панель.
  */
-export function CheckInDock({ me, float, children }: Props) {
+export function CheckInDock({ me, float, tools, children }: Props) {
   const mine = useMyCheckIn();
   const mark = useMarkCheckIn();
   const [editing, setEditing] = useState(false);
@@ -34,10 +36,11 @@ export function CheckInDock({ me, float, children }: Props) {
     mark.mutate({ status: s, note }, { onError: () => setLeaving(false) });
   };
   const chip = relevant && status ? <CheckInChip status={status} onEdit={() => setEditing(true)} /> : null;
+  const all = chip || tools ? <>{chip}{tools}</> : null;
   const showPanel = float && relevant && (pending || editing || leaving);
 
   return (
-    <HeaderToolsProvider tools={chip}>
+    <HeaderToolsProvider tools={all}>
       {children}
       {showPanel && (
         <CheckInPanel

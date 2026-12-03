@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router-dom';
 import { CheckInDock } from '@/modules/absences';
 import { useLogout, useSession } from '@/modules/auth';
-import { PushBanner, usePushSync, useUnread } from '@/modules/notifications';
+import { Bell, PushBanner, usePushSync } from '@/modules/notifications';
 import { LizardCheer } from '@/modules/tasks';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
 import { Loading } from '@/shared/ui';
@@ -25,7 +25,6 @@ const placeKey = (l: Location) => l.pathname + l.search;
 export function Shell() {
   const { me, isLoading } = useSession();
   const logout = useLogout();
-  const unread = useUnread();
   const wc = useWindowClass();
   const [creating, setCreating] = useState(false);
   const sidebar = useCollapsed();
@@ -42,10 +41,10 @@ export function Shell() {
   return (
     <div className={[css.shell, css[wc], focused && css.focused].filter(Boolean).join(' ')}>
       {wc === 'lg' && (
-        <Sidebar me={me} unread={unread} onCreate={open} onLogout={() => logout.mutate()} collapsed={sidebar.collapsed} onToggle={sidebar.toggle} />
+        <Sidebar me={me} onCreate={open} onLogout={() => logout.mutate()} collapsed={sidebar.collapsed} onToggle={sidebar.toggle} />
       )}
-      {wc === 'md' && <Rail unread={unread} onCreate={open} />}
-      <CheckInDock me={me} float={!focused}>
+      {wc === 'md' && <Rail onCreate={open} />}
+      <CheckInDock me={me} float={!focused} tools={<Bell />}>
         <main className={css.main}>
           <Outlet />
           <ScrollRestoration getKey={placeKey} />
@@ -55,7 +54,7 @@ export function Shell() {
       <LizardCheer />
       <NewTaskNotice />
       {!focused && <PushBanner />}
-      {phone && !focused && <BottomNav unread={unread} onCreate={open} />}
+      {phone && !focused && <BottomNav onCreate={open} />}
       {creating && <CreateSheet me={me} initial={pathname.startsWith('/events') ? 'event' : 'task'} onClose={() => setCreating(false)} />}
     </div>
   );
