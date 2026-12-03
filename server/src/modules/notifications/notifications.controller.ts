@@ -6,7 +6,8 @@ import { notificationsService as svc } from './notifications.service';
 
 export const notificationsController = {
   async feed(req: Request, res: Response) {
-    res.json(await svc.feed(currentUser(req), feedQuery.parse(req.query).offset));
+    const q = feedQuery.parse(req.query);
+    res.json(await svc.feed(currentUser(req), q.offset, q.limit));
   },
   async markRead(req: Request, res: Response) {
     await svc.markRead(currentUser(req), markReadSchema.parse(req.body ?? {}).ids);

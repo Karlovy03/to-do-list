@@ -9,13 +9,15 @@ interface Props {
   children: ReactNode;
   /** ширина — як у поля, або власна (календар) */
   width?: 'anchor' | number;
+  /** росте з правого верхнього кута кнопки (дзвіночок у шапці, кадри Д) */
+  grow?: boolean;
 }
 
 const GAP = 6;
 const MARGIN = 12;
 
 /** Вікно під полем (або над ним, якщо внизу мало місця); порталом у body, над аркушами */
-export function Popover({ anchor, onClose, children, width = 'anchor' }: Props) {
+export function Popover({ anchor, onClose, children, width = 'anchor', grow }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
   const close = useRef(onClose);
@@ -71,7 +73,7 @@ export function Popover({ anchor, onClose, children, width = 'anchor' }: Props) 
   return createPortal(
     <div
       ref={box}
-      className={css.popover}
+      className={grow ? `${css.popover} ${css.grow}` : css.popover}
       // до розміщення — прозорий, але не прихований: інакше поле пошуку не отримало б фокус
       style={pos ? { top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight } : { top: 0, left: 0, opacity: 0 }}
     >

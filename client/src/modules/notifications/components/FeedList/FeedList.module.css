@@ -1,0 +1,59 @@
+.feed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-3);
+  border-bottom: 1px solid var(--line-soft);
+}
+.title {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+}
+.count {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.all {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: 0;
+  padding: var(--s-3) var(--s-3) var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.groupTitle {
+  padding: 0 var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* у панелі картки пласкі: вона сама — біла картка з тінню */
+.group article {
+  box-shadow: none;
+  background: var(--canvas);
+}

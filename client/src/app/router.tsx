@@ -5,7 +5,6 @@ import { LoginPage } from '@/modules/auth';
 import { CalendarPage } from '@/modules/calendar';
 import { ContactsPage } from '@/modules/contacts';
 import { EventsPage } from '@/modules/events';
-import { NotificationsPage } from '@/modules/notifications';
 import { ReportPage } from '@/modules/report';
 import { SettingsPage } from '@/modules/settings';
 import { TasksPage } from '@/modules/tasks';
@@ -44,7 +43,6 @@ export const router = createBrowserRouter([
       { path: '/strength', element: <StrengthPage /> },
       { path: '/contacts', element: <ContactsPage /> },
       { path: '/contacts/p/:userId', element: <ContactsPage /> },
-      { path: '/notifications', element: <NotificationsPage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '/report', element: <ReportPage /> },
       { path: '/templates', element: <TemplatesPage /> },

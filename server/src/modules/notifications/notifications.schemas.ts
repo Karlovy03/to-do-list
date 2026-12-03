@@ -1,6 +1,11 @@
 import { z } from 'zod';
+import { FEED_PAGE } from './feed.repository';
 
-export const feedQuery = z.object({ offset: z.coerce.number().int().min(0).max(10_000).default(0) });
+export const feedQuery = z.object({
+  offset: z.coerce.number().int().min(0).max(10_000).default(0),
+  /** порція панелі дзвіночка — 20 (ADR-0035); без параметра — 50, як раніше */
+  limit: z.coerce.number().int().min(10).max(FEED_PAGE).default(FEED_PAGE),
+});
 export const markReadSchema = z.object({ ids: z.array(z.string()).max(200).optional() });
 
 export const webSubscriptionSchema = z.object({

@@ -9,9 +9,9 @@ import type { deviceSchema, webSubscriptionSchema } from './notifications.schema
 import { announce } from '../live';
 
 export const notificationsService = {
-  async feed(user: User, offset: number) {
-    const [rows, unread] = await Promise.all([feedRepository.list(user.id, offset), feedRepository.unreadCount(user.id)]);
-    return { items: rows.slice(0, FEED_PAGE), unread, hasMore: rows.length > FEED_PAGE };
+  async feed(user: User, offset: number, limit = FEED_PAGE) {
+    const [rows, unread] = await Promise.all([feedRepository.list(user.id, offset, limit), feedRepository.unreadCount(user.id)]);
+    return { items: rows.slice(0, limit), unread, hasMore: rows.length > limit };
   },
   /** Прочитане на одному пристрої — лічильник оновлюється й на інших (ADR-0021) */
   async markRead(user: User, ids?: string[]) {

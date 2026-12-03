@@ -45,16 +45,6 @@
   position: relative;
   display: grid;
 }
-.dot {
-  position: absolute;
-  top: -2px;
-  right: -4px;
-  width: 9px;
-  height: 9px;
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  background: var(--control);
-}
 .label {
   font-size: 10px;
   font-weight: 600;

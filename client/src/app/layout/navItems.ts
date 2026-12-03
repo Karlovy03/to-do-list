@@ -7,8 +7,6 @@ export interface NavItem {
   icon: IconName;
   /** для кого показувати */
   roles?: Role[];
-  /** лічильник непрочитаних сповіщень */
-  unread?: boolean;
   /** які ще адреси підсвічують пункт (вкладки й картки розділу) */
   match?: RegExp;
   /** група в бічній панелі (Figma 60): підпис групи — app.nav.group_<група>; system — під лінією, без підпису */
@@ -17,12 +15,11 @@ export interface NavItem {
 
 export type NavGroup = 'work' | 'people' | 'docs' | 'system';
 
-/** Телефон і рейка (Figma «v3/Навігація»): п'ять розділів; «Контроль» — вкладка в «Завданнях», «Ще» — налаштування */
+/** Телефон і рейка (Figma «v3/Навігація», 98): чотири розділи — сповіщення живуть у дзвіночку шапки (ADR-0035); «Контроль» — вкладка в «Завданнях», «Ще» — налаштування */
 export const PRIMARY_NAV: NavItem[] = [
   { to: '/', label: 'app.nav.tasks', icon: 'list', match: /^\/(t\/|control|authored|all|archive)/ },
   { to: '/events', label: 'app.nav.events', icon: 'event' },
   { to: '/calendar', label: 'app.nav.calendar', icon: 'calendar' },
-  { to: '/notifications', label: 'app.nav.notifications', icon: 'bell', unread: true },
   // розділи з «Ще → Розділи» теж підсвічують «Ще» (Figma 42)
   { to: '/settings', label: 'app.nav.more', icon: 'settings', match: /^\/(templates|strength|report|contacts)(\/|$)/ },
 ];
@@ -33,7 +30,6 @@ export const SIDEBAR_NAV: NavItem[] = [
   { to: '/events', label: 'app.nav.events', icon: 'event', group: 'work' },
   { to: '/calendar', label: 'app.nav.calendar', icon: 'calendar', group: 'work' },
   { to: '/control', label: 'app.nav.control', icon: 'shield', group: 'work' },
-  { to: '/notifications', label: 'app.nav.notifications', icon: 'bell', unread: true, group: 'work' },
   { to: '/strength', label: 'app.nav.strength', icon: 'users', roles: ['ADMIN', 'DIRECTOR', 'MANAGER'], group: 'people' },
   { to: '/contacts', label: 'app.nav.contacts', icon: 'contacts', group: 'people' },
   { to: '/report', label: 'app.nav.report', icon: 'printer', roles: ['ADMIN', 'DIRECTOR', 'MANAGER'], group: 'docs' },

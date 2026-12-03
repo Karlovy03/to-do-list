@@ -17,7 +17,7 @@ describe('активний пункт навігації', () => {
     expect(active(SIDEBAR_NAV, '/archive/control/t/4')).toEqual(['/']);
   });
   it('жодна адреса не підсвічує двох пунктів одразу', () => {
-    for (const path of ['/', '/control', '/events', '/calendar/e/1', '/strength', '/notifications', '/settings', '/report', '/templates', '/admin/users']) {
+    for (const path of ['/', '/control', '/events', '/calendar/e/1', '/strength', '/settings', '/report', '/templates', '/admin/users']) {
       expect(active(SIDEBAR_NAV, path).length).toBeLessThanOrEqual(1);
       expect(active(PRIMARY_NAV, path).length).toBeLessThanOrEqual(1);
     }
@@ -34,7 +34,7 @@ describe('групи бічної панелі (Figma 60)', () => {
   const groups = (role: Parameters<typeof visible>[1]) => grouped(visible(SIDEBAR_NAV, role)).map((g) => [g.group, g.items.map((i) => i.to)]);
   it('керівник: Робота · Люди · Документи · під лінією налаштування', () => {
     expect(groups('MANAGER')).toEqual([
-      ['work', ['/', '/events', '/calendar', '/control', '/notifications']],
+      ['work', ['/', '/events', '/calendar', '/control']],
       ['people', ['/strength', '/contacts']],
       ['docs', ['/report', '/templates']],
       ['system', ['/settings']],
