@@ -6,7 +6,7 @@ description: Rules for live updates in «Контроль» — the SSE stream G
 # Живі оновлення (ADR-0021)
 
 ## Сигнал — без змісту
-- Потік `GET /api/live` несе лише `{"t": "task"|"event"|"absence"|"feed", "id"?}`. Назви, тексти, люди — **ніколи**: дані клієнт перепитує звичайним запитом, де права перевіряє сервер.
+- Потік `GET /api/live` несе лише `{"t": <вид даних з `LiveTopic`>, "id"?}`. Назви, тексти, люди — **ніколи**: дані клієнт перепитує звичайним запитом, де права перевіряє сервер.
 - Новий вид даних — новий `t` і в `server/src/modules/live/live.hub.ts` (`LiveTopic`), і в `client/src/app/live/signals.ts` (`keysFor`, `TOPICS`) з тестом у `signals.spec.ts`.
 
 ## Хто отримує — лише через policy

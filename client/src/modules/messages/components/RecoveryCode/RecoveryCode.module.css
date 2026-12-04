@@ -1,0 +1,33 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface-sunken);
+}
+.label {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.code {
+  color: var(--navy-ink);
+  font-family: ui-monospace, monospace;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+/* друкується лише код — решта сторінки не потрібна */
+@media print {
+  .actions {
+    display: none;
+  }
+}

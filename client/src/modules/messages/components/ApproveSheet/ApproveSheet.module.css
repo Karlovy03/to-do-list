@@ -1,0 +1,43 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.device {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.device strong {
+  color: var(--ink);
+  font-size: var(--fs-body);
+}
+.question {
+  font-weight: 700;
+}
+.numbers {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-4);
+}
+.number {
+  min-width: 72px;
+  padding: var(--s-3) var(--s-2);
+  border-radius: var(--r-card);
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+  font-size: var(--fs-number);
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.hint {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}

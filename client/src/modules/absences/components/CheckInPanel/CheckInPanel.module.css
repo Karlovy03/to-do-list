@@ -13,10 +13,12 @@
 }
 /* комп'ютер, Fold, планшет: капсула вгорі праворуч робочої зони */
 @media (min-width: 680px) {
+  /* ліворуч від кнопок шапки (повідомлення й дзвіночок) — вони лишаються під рукою (Figma 100, 112) */
   .panel {
+    --tools: calc(2 * var(--icon-btn) + 2 * var(--s-3));
     top: calc(var(--s-4) + var(--safe-top));
-    right: max(var(--s-6), calc((100vw - var(--content-max)) / 2 + var(--s-6)));
-    max-width: min(720px, calc(100vw - 2 * var(--s-6)));
+    right: calc(max(var(--s-6), calc((100vw - var(--content-max)) / 2 + var(--s-6))) + var(--tools));
+    max-width: min(720px, calc(100vw - 2 * var(--s-6) - var(--tools)));
     padding: var(--s-3) var(--s-3) var(--s-3) var(--s-6);
     border-radius: var(--r-pill);
   }

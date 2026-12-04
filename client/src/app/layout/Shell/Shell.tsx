@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, Outlet, ScrollRestoration, useLocation, type Location } from 'react-router-dom';
 import { CheckInDock } from '@/modules/absences';
 import { useLogout, useSession } from '@/modules/auth';
+import { MessagesButton, MessagesHost } from '@/modules/messages';
 import { Bell, PushBanner, usePushSync } from '@/modules/notifications';
 import { LizardCheer } from '@/modules/tasks';
 import { useWindowClass } from '@/shared/hooks/useWindowClass';
@@ -48,7 +49,13 @@ export function Shell() {
         <Sidebar me={me} onCreate={open} onLogout={() => logout.mutate()} collapsed={sidebar.collapsed} onToggle={sidebar.toggle} />
       )}
       {wc === 'md' && <Rail onCreate={open} />}
-      <CheckInDock me={me} float={!focused} tools={<Bell />}>
+      <CheckInDock me={me} float={!focused} tools={
+          <>
+            <MessagesButton meId={me.id} />
+            <Bell />
+          </>
+        }
+      >
         <main className={css.main}>
           <Outlet />
           <ScrollRestoration getKey={placeKey} />
@@ -57,6 +64,7 @@ export function Shell() {
       <UpdateBanner />
       <LizardCheer />
       <NewTaskNotice />
+      <MessagesHost meId={me.id} />
       {!focused && <PushBanner />}
       {phone && !focused && <BottomNav onCreate={open} />}
       {palette && <Palette me={me} onClose={() => setPalette(false)} onCreate={open} sidebar={wc === 'lg' ? sidebar : null} />}

@@ -6,8 +6,9 @@ import { notificationKeys } from '@/modules/notifications';
 import { taskKeys } from '@/modules/tasks';
 import { templateKeys } from '@/modules/templates';
 import { monitoringKeys } from '@/modules/monitoring';
+import { messageKeys } from '@/modules/messages';
 
-export type LiveTopic = 'task' | 'event' | 'absence' | 'checkin' | 'template' | 'presence' | 'feed';
+export type LiveTopic = 'task' | 'event' | 'absence' | 'checkin' | 'template' | 'presence' | 'feed' | 'message' | 'msglink';
 export interface LiveSignal {
   t: LiveTopic;
   id?: string;
@@ -32,10 +33,16 @@ export function keysFor(s: LiveSignal): QueryKey[] {
       return [monitoringKeys.people, ['monitoring', 'visits']];
     case 'feed':
       return [notificationKeys.feed];
+    case 'message':
+      // лише шифр і склад — текст розшифровує пристрій (ADR-0036)
+      return s.id ? [messageKeys.list, messageKeys.conversation(s.id), messageKeys.page(s.id)] : [messageKeys.list];
+    case 'msglink':
+      // свої пристрої і запити на підключення нового
+      return [messageKeys.me, messageKeys.links];
   }
 }
 
-const TOPICS: readonly string[] = ['task', 'event', 'absence', 'checkin', 'template', 'presence', 'feed'];
+const TOPICS: readonly string[] = ['task', 'event', 'absence', 'checkin', 'template', 'presence', 'feed', 'message', 'msglink'];
 
 /** Дані потоку — з мережі: невідоме чи зіпсоване ігнорується */
 export function readSignal(data: string): LiveSignal | null {

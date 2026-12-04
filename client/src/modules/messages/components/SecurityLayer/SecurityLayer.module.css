@@ -1,0 +1,90 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  max-width: 600px;
+  padding-top: var(--s-4);
+}
+.title {
+  /* не під хрестиком шару */
+  padding-right: calc(var(--icon-btn) + var(--s-2));
+  font-size: var(--fs-title);
+  font-weight: 800;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.section > * {
+  align-self: stretch;
+}
+.section > button {
+  align-self: flex-start;
+}
+.section h3 {
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+.section h4 {
+  font-size: var(--fs-small);
+  font-weight: 800;
+}
+.devices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: 0;
+  list-style: none;
+}
+.device {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-control);
+  background: var(--surface-sunken);
+}
+.deviceBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.deviceBody strong {
+  color: var(--ink);
+}
+.hint {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.warn {
+  color: var(--control);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.old {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.old input {
+  align-self: stretch;
+  font-family: ui-monospace, monospace;
+  text-transform: uppercase;
+}
+.why {
+  padding: var(--s-3) var(--s-4);
+  border-left: 3px solid var(--sky);
+  border-radius: var(--r-control);
+  background: var(--sky-soft);
+  font-size: var(--fs-small);
+}

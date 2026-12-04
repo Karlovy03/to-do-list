@@ -1,0 +1,170 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-2);
+}
+.title {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+}
+.count {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+}
+.tools > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--s-1) var(--s-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-enter);
+}
+.row:hover,
+.row:focus-visible {
+  background: var(--surface-sunken);
+}
+.groupIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.preview {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread .preview {
+  color: var(--ink);
+  font-weight: 600;
+}
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-1);
+}
+.time {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.unread .time {
+  color: var(--ink);
+  font-weight: 800;
+}
+.badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--control);
+  color: var(--on-dark);
+  font-size: var(--fs-label);
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+/* «без сповіщень» — лічильник лишається, але сірий (Figma 116) */
+.mutedBadge {
+  background: var(--ink-3);
+}
+.e2e {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  margin: var(--s-2) var(--s-3) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  text-align: left;
+}
+.e2e > span:nth-child(2) {
+  flex: 1;
+}
+.link {
+  color: var(--blue-ink);
+  font-weight: 800;
+  text-decoration: underline;
+}
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+}
+.startIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+}
+.hint {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
