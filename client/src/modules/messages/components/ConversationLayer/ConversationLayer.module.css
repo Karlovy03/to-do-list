@@ -1,0 +1,250 @@
+/* шар розмови: стрічка і поле внизу; у групі праворуч — учасники (Figma 102б) */
+.root {
+  display: flex;
+  gap: var(--s-4);
+  height: calc(100% + 2 * var(--s-6));
+  min-height: 0;
+  margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-8));
+}
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4) calc(var(--s-6) + var(--icon-btn)) var(--s-3) var(--s-5);
+  border-bottom: 1px solid var(--line-soft);
+}
+.groupIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+}
+.meta {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.tools {
+  display: flex;
+  gap: var(--s-2);
+}
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-height: 0;
+  padding: var(--s-4) var(--s-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-sunken);
+}
+.e2e {
+  display: flex;
+  gap: var(--s-2);
+  align-self: center;
+  max-width: 560px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-control);
+  background: var(--blue-soft);
+  color: var(--navy-ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.e2e svg {
+  flex: none;
+  margin-top: 2px;
+}
+.earlier {
+  align-self: center;
+}
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.locked strong {
+  color: var(--ink);
+}
+.day,
+.system {
+  align-self: center;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-2);
+  max-width: 78%;
+}
+.mine {
+  align-self: flex-end;
+}
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.mine .bubble {
+  border-color: transparent;
+  background: var(--grad-primary);
+  color: var(--on-dark);
+}
+.author {
+  color: var(--blue-ink);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.text {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stamp {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.mine .stamp {
+  align-self: flex-end;
+  color: var(--on-dark);
+  opacity: 0.75;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-5) calc(var(--s-3) + var(--safe-bottom));
+  border-top: 1px solid var(--line-soft);
+}
+.inputRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-2);
+}
+.input {
+  flex: 1;
+  min-height: var(--ctrl-m);
+  max-height: 160px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.send {
+  background: var(--grad-primary);
+  color: var(--on-dark);
+}
+.send:disabled {
+  opacity: 0.5;
+}
+.members {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 280px;
+  /* під хрестиком шару — він закриває всю розмову */
+  margin: calc(var(--s-4) + var(--icon-btn) + var(--s-2)) var(--s-3) var(--s-3) 0;
+  padding: var(--s-4);
+  overflow-y: auto;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.rename,
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.label {
+  color: var(--ink-2);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 0;
+  list-style: none;
+}
+.member {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.memberBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.memberName {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.memberPos {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.warning {
+  color: var(--control);
+  font-size: var(--fs-small);
+}
+.leave {
+  margin-top: auto;
+}
+/* телефон: учасники — поверх стрічки на всю ширину шару */
+@media (max-width: 679px) {
+  .root {
+    position: relative;
+  }
+  .members {
+    position: absolute;
+    inset: calc(var(--s-4) + var(--icon-btn) + var(--s-2)) var(--s-2) var(--s-2);
+    width: auto;
+    margin: 0;
+  }
+}

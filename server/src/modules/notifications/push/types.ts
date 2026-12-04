@@ -11,6 +11,8 @@ export interface PushPayload {
   actions?: { open: string; snooze?: string };
   /** щоденна відмітка (ADR-0031): кнопки «Я на роботі» / «Запізнююсь» і підтвердження, яке показує service worker */
   checkin?: { atWork: string; late: string; doneAtWork: string; doneLate: string; doneBody: string };
+  /** нове повідомлення (ADR-0036): ім'я, назву групи й текст service worker підставляє сам — шаблони з {name}, {title} */
+  chat?: { id: string; from: string; group: string };
 }
 
 /** Результат надсилання на один токен/підписку */

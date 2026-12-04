@@ -10,6 +10,11 @@ describe('живі оновлення: сигнал → що перечитат�
     expect(keysFor({ t: 'presence', id: 'u1' })).toEqual([['monitoring', 'people'], ['monitoring', 'visits']]);
     expect(keysFor({ t: 'feed' })).toEqual([['notifications']]);
   });
+  it('повідомлення — список, розмова й сторінки шифру; підключення пристрою — свій стан і запити', () => {
+    expect(keysFor({ t: 'message', id: 'c1' })).toEqual([['messages', 'list'], ['messages', 'conversation', 'c1'], ['messages', 'page', 'c1']]);
+    expect(keysFor({ t: 'msglink' })).toEqual([['messages', 'me'], ['messages', 'links']]);
+    expect(readSignal('{"t":"message","id":"c1"}')).toEqual({ t: 'message', id: 'c1' });
+  });
   it('невідомий вид чи зіпсовані дані з мережі — ігноруються', () => {
     expect(readSignal('{"t":"task","id":"7"}')).toEqual({ t: 'task', id: '7' });
     expect(readSignal('{"t":"template","id":"t1"}')).toEqual({ t: 'template', id: 't1' });

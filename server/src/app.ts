@@ -18,6 +18,7 @@ import { calendarRouter } from './modules/calendar';
 import { absencesRouter, checkInsRouter } from './modules/absences';
 import { notificationsRouter, pushRouter } from './modules/notifications';
 import { liveRouter } from './modules/live';
+import { messagesRouter } from './modules/messages';
 import { templatesRouter } from './modules/templates';
 import { monitoringRouter, trackActivity } from './modules/monitoring';
 import { backupsRouter, maintenanceGuard } from './modules/backups';
@@ -78,6 +79,7 @@ export function createApp() {
   api.use('/notifications', notificationsRouter);
   api.use('/push', pushRouter);
   api.use('/live', liveRouter);
+  api.use('/messages', messagesRouter);
   api.use((_req, _res, next) => next(notFound()));
   app.use('/api', api);
 

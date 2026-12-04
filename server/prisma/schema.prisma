@@ -134,10 +134,12 @@ model User {
   notifyEvents       Boolean @default(true)
   // анімація «Виконано!» на контрольному завданні (ADR-0018); налаштування людини, а не пристрою
   cheerOnControlDone Boolean @default(true)
+  // push про нові повідомлення (ADR-0036)
+  notifyMessages     Boolean @default(true)
 
-  authored            Task[]             @relation("TaskAuthor")
-  controlsSet         Task[]             @relation("TaskControlSetBy")
-  controlling         Task[]             @relation("TaskControllerUser")
+  authored            Task[]               @relation("TaskAuthor")
+  controlsSet         Task[]               @relation("TaskControlSetBy")
+  controlling         Task[]               @relation("TaskControllerUser")
   assignments         TaskAssignee[]
   updates             TaskUpdate[]
   notifications       Notification[]
@@ -145,14 +147,21 @@ model User {
   devices             DeviceToken[]
   reminders           ReminderLog[]
   snoozes             Snooze[]
-  organizedEvents     Event[]            @relation("EventOrganizer")
+  organizedEvents     Event[]              @relation("EventOrganizer")
   eventParticipations EventParticipant[]
-  absences            Absence[]          @relation("AbsenceUser")
-  absencesCreated     Absence[]          @relation("AbsenceAuthor")
-  checkIns            CheckIn[]          @relation("CheckInUser")
-  checkInsSet         CheckIn[]          @relation("CheckInSetBy")
-  templatesUploaded   Template[]         @relation("TemplateUploader")
+  absences            Absence[]            @relation("AbsenceUser")
+  absencesCreated     Absence[]            @relation("AbsenceAuthor")
+  checkIns            CheckIn[]            @relation("CheckInUser")
+  checkInsSet         CheckIn[]            @relation("CheckInSetBy")
+  templatesUploaded   Template[]           @relation("TemplateUploader")
   visits              Visit[]
+  messageKey          MessageKey?
+  messageDevices      MessageDevice[]
+  deviceLinks         DeviceLink[]
+  conversationsMade   Conversation[]       @relation("ConversationAuthor")
+  conversations       ConversationMember[]
+  conversationKeys    ConversationKey[]
+  messagesSent        Message[]            @relation("MessageSender")
 
   @@index([unitId])
 }
@@ -506,4 +515,150 @@ model AuditEntry {
 
   @@index([at])
   @@index([area, at])
+}
+
+// ── Приватні повідомлення з наскрізним шифруванням (ADR-0036) ──
+// Текст сервер не бачить: лише шифр і метадані (хто, з ким, коли).
+
+// Відкритий ключ людини (ECDH P-256, SPKI base64); закритий — лише на її пристроях.
+// backup — закритий ключ, зашифрований кодом відновлення; сервер його не відкриє.
+model MessageKey {
+  userId     String    @id
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey  String
+  // «почати з чистого аркуша» — новий ключ і нова версія
+  keyVersion Int       @default(1)
+  backup     Json?
+  backupAt   DateTime?
+  // попередні версії ключа з їхніми копіями: знайдений старий код відкриває стару історію (ADR-0036)
+  previous   Json      @default("[]")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+// Пристрій, на якому відкриваються повідомлення людини (лише для списку «Захищені повідомлення»)
+model MessageDevice {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum DeviceLinkStatus {
+  WAITING // новий пристрій надіслав commit
+  OFFERED // старий надіслав свій одноразовий ключ
+  REVEALED // новий розкрив свій ключ — обидва показують числа
+  SEALED // старий зашифрував ключ для нового
+  REJECTED
+}
+
+// Підключення нового пристрою: ключ передає старий, сервер лише несе шифр (ADR-0036)
+model DeviceLink {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String
+  commit    String
+  oldPub    String?
+  newPub    String?
+  sealed    Json?
+  status    DeviceLinkStatus @default(WAITING)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum ConversationKind {
+  DIRECT
+  GROUP
+}
+
+model Conversation {
+  id            String               @id @default(cuid())
+  kind          ConversationKind
+  // назва групи; у розмові двох — порожньо
+  title         String               @default("")
+  // розмова двох єдина: «idA:idB» у порядку зростання
+  directKey     String?              @unique
+  createdById   String
+  createdBy     User                 @relation("ConversationAuthor", fields: [createdById], references: [id], onDelete: Cascade)
+  // поточна епоха ключа; змінюється зі складом
+  epoch         Int                  @default(1)
+  // склад зменшився чи чийсь ключ змінився — перший, хто пише, створює нову епоху
+  needsRotation Boolean              @default(false)
+  lastMessageAt DateTime             @default(now())
+  createdAt     DateTime             @default(now())
+  members       ConversationMember[]
+  keys          ConversationKey[]
+  messages      Message[]
+
+  @@index([lastMessageAt])
+}
+
+model ConversationMember {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // перша епоха, яку людина може читати
+  joinedEpoch    Int          @default(1)
+  joinedAt       DateTime     @default(now())
+  leftAt         DateTime?
+  lastReadAt     DateTime     @default(now())
+  muted          Boolean      @default(false)
+  // push не надіслано через тихі години — надішлеться, щойно вони скінчаться
+  pushPending    Boolean      @default(false)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@index([pushPending])
+}
+
+// Ключ епохи, загорнутий для одного учасника (ECIES): ephPub + iv + ct, усе base64
+model ConversationKey {
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  epoch          Int
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // для якої версії ключа людини загорнуто
+  keyVersion     Int
+  ephPub         String
+  iv             String
+  ct             String
+  createdAt      DateTime     @default(now())
+
+  @@id([conversationId, epoch, userId])
+  @@index([userId])
+}
+
+enum MessageKind {
+  TEXT
+  MEMBER_ADDED
+  MEMBER_REMOVED
+  MEMBER_LEFT
+  RENAMED
+  CREATED
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  kind           MessageKind  @default(TEXT)
+  epoch          Int
+  // TEXT: шифр (AES-GCM) і його iv, base64; службові події — порожньо
+  iv             String       @default("")
+  body           String       @default("")
+  // службова подія: про кого (додали, прибрали)
+  targetId       String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
 }

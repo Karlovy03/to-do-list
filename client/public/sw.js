@@ -6,6 +6,10 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
+  if (data.chat) {
+    event.waitUntil(chatNotification(data));
+    return;
+  }
   const labels = data.actions || {};
   // daily check-in (ADR-0031): two answers right from the lock screen; iPhone shows no buttons — a tap opens the app
   const checkin = data.checkin;
@@ -25,6 +29,76 @@ self.addEventListener('push', (event) => {
     }),
   );
 });
+
+/* Private messages (ADR-0036): the push carries neither the sender's name nor the text.
+   The worker asks our server who wrote (and, if this device opted in, decrypts the text itself). */
+const MSG_DB = 'kontrol-messages';
+const WRAP_INFO = 'kontrol-wrap-v1';
+
+function idbGet(key) {
+  return new Promise((resolve) => {
+    const req = indexedDB.open(MSG_DB, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onerror = () => resolve(undefined);
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const get = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+        get.onsuccess = () => { db.close(); resolve(get.result); };
+        get.onerror = () => { db.close(); resolve(undefined); };
+      } catch { db.close(); resolve(undefined); }
+    };
+  });
+}
+
+const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const enc = (t) => new TextEncoder().encode(t);
+
+async function decryptPeek(peek, conversationId) {
+  const prefs = await idbGet('prefs');
+  if (!prefs || !prefs.showText || !peek.message || !peek.key) return null;
+  const account = await idbGet('account');
+  const archive = (await idbGet('archive')) || {};
+  const priv = account && peek.key.keyVersion === account.keyVersion ? account.privateKey : archive[peek.key.keyVersion];
+  if (!priv) return null;
+  const s = crypto.subtle;
+  const eph = await s.importKey('raw', unb64(peek.key.ephPub), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const bits = await s.deriveBits({ name: 'ECDH', public: eph }, priv, 256);
+  const ikm = await s.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const wrapKey = await s.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc(WRAP_INFO) }, ikm, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const raw = await s.decrypt({ name: 'AES-GCM', iv: unb64(peek.key.iv) }, wrapKey, unb64(peek.key.ct));
+  const key = await s.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const m = peek.message;
+  const aad = enc(conversationId + '|' + m.epoch + '|' + m.senderId);
+  const pt = await s.decrypt({ name: 'AES-GCM', iv: unb64(m.iv), additionalData: aad }, key, unb64(m.body));
+  return new TextDecoder().decode(pt);
+}
+
+async function chatNotification(data) {
+  const chat = data.chat;
+  let title = data.title || '';
+  let body = data.body || '';
+  try {
+    const res = await fetch('/api/messages/conversations/' + encodeURIComponent(chat.id) + '/peek', { credentials: 'include' });
+    if (res.ok) {
+      const peek = await res.json();
+      const name = (peek.from || '').split(/\s+/).slice(0, 2).join(' ');
+      if (name) title = (peek.kind === 'GROUP' ? chat.group : chat.from).replace('{title}', peek.title || '').replace('{name}', name);
+      const text = await decryptPeek(peek, chat.id).catch(() => null);
+      if (text) body = text.length > 180 ? text.slice(0, 179) + '\u2026' : text;
+    }
+  } catch {
+    // offline or signed out: the generic title is enough
+  }
+  return self.registration.showNotification(title, {
+    body,
+    tag: data.tag,
+    renotify: true,
+    icon: '/icon-192.png',
+    badge: '/badge-72.png',
+    data: { url: data.url || '/' },
+  });
+}
 
 // The browser replaced the subscription (expired keys etc.): re-subscribe and tell the server.
 // On failure the app re-syncs on its next start.

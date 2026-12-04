@@ -4,3 +4,4 @@ export { snoozeReminders } from './notifications.service';
 export { pushSubscriptions } from './subscriptions.repository';
 export { initWebPush } from './push/web';
 export { startReminderLoop, stopReminderLoop, runRemindersOnce } from './reminders/runner';
+export { decideMessagePush, sendMessagePush, type MessagePushPlan } from './message-push';

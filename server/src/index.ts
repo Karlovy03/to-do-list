@@ -6,6 +6,7 @@ import { initWebPush, startReminderLoop, stopReminderLoop } from './modules/noti
 import { liveHub } from './modules/live';
 import { startTemplateSweep } from './modules/templates';
 import { startMonitoring } from './modules/monitoring';
+import { startMessagesLoop, stopMessagesLoop } from './modules/messages';
 
 async function main() {
   await usersService.ensureAdmin();
@@ -14,8 +15,10 @@ async function main() {
   startReminderLoop(config.REMINDER_TICK_MS);
   startTemplateSweep();
   startMonitoring();
+  startMessagesLoop();
   const shutdown = () => {
     stopReminderLoop();
+    stopMessagesLoop();
     // відкриті потоки живих оновлень тримали б server.close(); клієнти перепідключаться до нової версії
     liveHub.closeAll();
     server.close(() => void prisma.$disconnect().then(() => process.exit(0)));
